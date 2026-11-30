@@ -34,9 +34,10 @@ const montserrat = Montserrat({
 function MyApp({ Component, pageProps }: AppProps) {
 
   const router = useRouter();
-  // Hide the chat launcher on the account/accountant/admin pages only.
-  // Everything else (analytics, Crisp scripts, etc.) stays unchanged.
-  const hideChat = ["/account", "/accountant", "/admin"].some(
+  // Backend pages (account / accountant / admin dashboards): hide the chat
+  // launcher AND the WebGL splash cursor here. Everything else (analytics,
+  // Crisp scripts, etc.) stays unchanged.
+  const isBackendPage = ["/account", "/accountant", "/admin"].some(
     (p) => router.pathname === p || router.pathname.startsWith(p + "/")
   );
 
@@ -81,7 +82,9 @@ function MyApp({ Component, pageProps }: AppProps) {
   return (
    <div className={`${maitree.variable} ${montserrat.variable}`}>
       {/* Site-wide fluid splash cursor (WebGL). Full-screen fixed overlay with
-          pointer-events: none, so it never blocks clicks. */}
+          pointer-events: none, so it never blocks clicks. Hidden on the
+          account/accountant/admin backend pages. */}
+      {!isBackendPage && (
       <SplashCursor
         colors={["#ff2a3b", "#1B1445"]}
         rainbow={false}
@@ -96,6 +99,7 @@ function MyApp({ Component, pageProps }: AppProps) {
         contained={false}
         zIndex={2147483647}
       />
+      )}
 
       {/* Microsoft Clarity — loaded on first interaction (see loadAnalytics). */}
       {loadAnalytics && (
@@ -188,7 +192,7 @@ function MyApp({ Component, pageProps }: AppProps) {
       {/* Custom "Live Chat" launcher (opens Crisp): "Bhavesh is live" pill +
           a Pulse-Ripple bubble whose red rings ripple outward every second.
           Hidden on the account/accountant/admin pages. */}
-      {!hideChat && (
+      {!isBackendPage && (
       <div className="fixed md:bottom-[240px] bottom-[60px] right-5 z-[9999] flex items-center gap-2">
         {/* "Bhavesh is live" pill — blinks every 1 second */}
         <button

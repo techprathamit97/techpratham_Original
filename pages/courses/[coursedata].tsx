@@ -34,7 +34,6 @@ import WhoShouldTakeWorkday from '@/src/courses/common/WhoShouldTakeWorkday/WhoS
 import TrainingComparison from '@/src/courses/common/TrainingComparison/TrainingComparison'
 import JobRole from '@/src/courses/common/JobRole/JobRole'
 import SpecialityHome from '@/src/index/components/SpecialityHome/SpecialityHome'
-import ContactCourses from '@/src/courses/common/ContactCourses/ContactCourses'
 import VideoSetion from '@/src/courses/common/VideoSetion/VideoSetion'
 import PlacementHome from '@/src/index/components/PlacementHome/PlacementHome';
 import NewsHighlights from '@/src/index/components/News/News';

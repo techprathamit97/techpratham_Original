@@ -79,6 +79,7 @@ const PDF_COURSES = [
   "software-testing-using-ai",
   "salesforce-business-analyst-certification",
   "servicenow-developer-certification-training",
+  "playwright-with-python",
 ];
 
 // PDF paths for courses - stored in /training folder
@@ -178,6 +179,8 @@ const PDF_PATHS: Record<string, string> = {
     "/training/Salesforce_Training_Program_BA.pdf",
   "servicenow-developer-certification-training":
     "/training/ServiceNow_Developer.pdf",
+  "playwright-with-python":
+    "/training/Playwright_with_Python.pdf",
 };
 
 const getPdfUrl = (courselink: string): string => {
