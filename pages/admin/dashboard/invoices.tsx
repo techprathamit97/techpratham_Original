@@ -101,6 +101,7 @@ const InvoicesDashboard = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState('all');
   const [salesPersonFilter, setSalesPersonFilter] = useState('all');
+  const [courseSearch, setCourseSearch] = useState('');
   const [showAllInvoices, setShowAllInvoices] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
   const [selectedPayment, setSelectedPayment] = useState<{invoice: Invoice, payment: any, paymentNumber: number} | null>(null);
@@ -237,13 +238,22 @@ const InvoicesDashboard = () => {
     return salesPersons;
   };
 
-  // Filter invoices based on status and sales person
+  // Normalize the course search term once (case-insensitive, trimmed)
+  const normalizedCourseSearch = courseSearch.trim().toLowerCase();
+
+  // Filter invoices based on status, sales person and course search
   const filteredInvoices = invoices.filter(invoice => {
     const statusMatch = statusFilter === 'all' || invoice.status === statusFilter;
-    const salesPersonMatch = salesPersonFilter === 'all' || 
+    const salesPersonMatch = salesPersonFilter === 'all' ||
       (salesPersonFilter === 'none' && (!invoice.salesPerson || invoice.salesPerson.trim() === '')) ||
       invoice.salesPerson === salesPersonFilter;
-    return statusMatch && salesPersonMatch;
+
+    // Course search: case-insensitive substring match on the course title.
+    // e.g. searching "servicenow" matches "ServiceNow ITAM (Recording only)".
+    const courseMatch = normalizedCourseSearch === '' ||
+      (invoice.courseDetails?.title || '').toLowerCase().includes(normalizedCourseSearch);
+
+    return statusMatch && salesPersonMatch && courseMatch;
   });
 
   const handleApproveInvoice = async (invoiceId: string, action: 'approve' | 'unapprove') => {
@@ -661,7 +671,15 @@ const InvoicesDashboard = () => {
               <div className='w-full h-auto flex flex-row items-start justify-between mb-8'>
                 <h2 className="text-2xl font-bold text-white">Invoice Management</h2>
                 
-                <div className="flex gap-4 items-center">
+                <div className="flex gap-4 items-center flex-wrap">
+                  <Input
+                    type="text"
+                    value={courseSearch}
+                    onChange={(e) => setCourseSearch(e.target.value)}
+                    placeholder="Search by course (e.g. ServiceNow)"
+                    className="w-64 bg-zinc-900 border-zinc-700 text-white placeholder:text-zinc-500"
+                  />
+
                   <Select value={statusFilter} onValueChange={setStatusFilter}>
                     <SelectTrigger className="w-40 bg-zinc-900 border-zinc-700 text-white">
                       <SelectValue placeholder="Filter by status" />
@@ -689,6 +707,20 @@ const InvoicesDashboard = () => {
                       ))}
                     </SelectContent>
                   </Select>
+
+                  {(statusFilter !== 'all' || salesPersonFilter !== 'all' || courseSearch.trim() !== '') && (
+                    <Button
+                      onClick={() => {
+                        setStatusFilter('all');
+                        setSalesPersonFilter('all');
+                        setCourseSearch('');
+                      }}
+                      variant="outline"
+                      className="border-zinc-700 text-zinc-300 hover:bg-zinc-800 text-sm"
+                    >
+                      Clear Filters
+                    </Button>
+                  )}
 
                   {isAdmin && (
                     <>
