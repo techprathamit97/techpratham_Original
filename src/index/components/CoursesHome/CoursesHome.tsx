@@ -355,11 +355,9 @@ export default function CoursesHome({ initialGroupedCourses = [] }: CoursesHomeP
             <Image
               src={course.image}
               alt={course.alt ?? course.title}
-              width={320}
-              height={144}
+              fill
               sizes="(max-width: 768px) 90vw, 320px"
-              className="w-full h-full object-cover"
-              style={{ aspectRatio: '20/9' }}
+              className="object-cover"
               priority={false}
               loading="lazy"
             />

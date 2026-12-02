@@ -29,6 +29,7 @@ const LeftPanel = () => (
                             src="/about/icons/i1.webp"
                             alt="Commitment Icon"
                             fill
+                            sizes="32px"
                             className="object-contain"
                         />
                     </div>
@@ -50,6 +51,7 @@ const LeftPanel = () => (
                             src="/about/icons/i2.webp"
                             alt="Commitment Icon"
                             fill
+                            sizes="32px"
                             className="object-contain"
                         />
                     </div>
@@ -69,6 +71,7 @@ const LeftPanel = () => (
                             src="/about/icons/i3.webp"
                             alt="Commitment Icon"
                             fill
+                            sizes="32px"
                             className="object-contain"
                         />
                     </div>

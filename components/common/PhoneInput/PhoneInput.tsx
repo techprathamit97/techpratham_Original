@@ -278,6 +278,7 @@ const PhoneInput: React.FC<PhoneInputProps> = ({
         />
         <Input
           type="tel"
+          name="phone"
           value={phoneNumber}
           onChange={handlePhoneChange}
           onKeyDown={handleKeyDown}

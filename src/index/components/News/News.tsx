@@ -161,7 +161,7 @@ function Card({ item, variant }: { item: NewsItem; variant: "navy" | "red" }) {
         <div className="nh-card__img">
           {item.img ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={item.img} alt={`${item.outlet} article`} loading="lazy" />
+            <img src={item.img} alt={`${item.outlet} article`} width={200} height={112} loading="lazy" />
           ) : (
             <div className="nh-ph">
               <strong>{item.title}</strong>

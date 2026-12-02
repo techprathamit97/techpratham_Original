@@ -364,7 +364,7 @@ export default function LinkdinCommunities() {
             <video
               ref={videoRef}
               className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-              poster="/comunity_icon/linkdingbg2.jpeg"
+              poster="/comunity_icon/linkdingbg2.webp"
               preload="none"
               loop
               muted
@@ -419,7 +419,7 @@ export default function LinkdinCommunities() {
               <div
                 className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-0
                            group-hover:opacity-100 transition-opacity duration-300"
-                style={{ backgroundImage: "url('/comunity_icon/linkdingbg2.jpeg')" }}
+                style={{ backgroundImage: "url('/comunity_icon/linkdingbg2.webp')" }}
               />
               {/* Hover dark overlay for readability */}
               <div className="pointer-events-none absolute inset-0 bg-black/55 opacity-0

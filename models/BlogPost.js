@@ -115,7 +115,6 @@ blogPostSchema.index({ status: 1, publishedAt: -1 });
 blogPostSchema.index({ category: 1, status: 1 });
 blogPostSchema.index({ categorySlug: 1, status: 1 });
 blogPostSchema.index({ tags: 1, status: 1 });
-blogPostSchema.index({ slug: 1 }, { unique: true });
 blogPostSchema.index({ oldSlugs: 1 });
 blogPostSchema.index({ 'seo.focusKeyword': 1 });
 

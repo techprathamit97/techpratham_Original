@@ -314,6 +314,25 @@ const nextConfig = {
 
     ];
   },
+
+  // Long-lived caching for immutable-ish static assets served from /public
+  // (images, the hero video, fonts, logos, etc.). These paths are not content
+  // hashed, so if you REPLACE one of these files you must either rename it or
+  // purge the CDN/browser cache — otherwise already-visited browsers keep the
+  // old copy for up to a year. PageSpeed's "Use efficient cache lifetimes"
+  // audit wants exactly this. NOTE: a CDN in front (Cloudflare) can override
+  // these with its own "Browser Cache TTL" — set that to "Respect Existing
+  // Headers" for these values to actually reach the browser.
+  async headers() {
+    return [
+      {
+        source: '/:all*(jpg|jpeg|png|gif|webp|avif|svg|ico|mp4|webm|woff|woff2|ttf|otf)',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+        ],
+      },
+    ];
+  },
 };
 
 const defaultLocale = 'en';

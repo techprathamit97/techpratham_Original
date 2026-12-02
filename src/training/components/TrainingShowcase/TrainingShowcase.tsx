@@ -12,9 +12,17 @@ import 'swiper/css';
 import 'swiper/css/pagination';
 
 const slides = [
+   {
+    src: '/corporate/Collaboration1.webp',
+    caption: 'HITACHI Inspire the Next',
+  },
   {
     src: '/corporate/sentgobin.jpeg',
     caption: 'Saint-Gobain Corporate Training',
+  },
+   {
+    src: '/corporate/Collaboration2.webp',
+    caption: 'StarAgile',
   },
   {
     src: '/corporate/hydrabedt.jpeg',
@@ -24,9 +32,17 @@ const slides = [
     src: '/corporate/corporate4.webp',
     caption: 'College Freshers Training',
   },
+   {
+    src: '/corporate/Collaboration3.webp',
+    caption: 'Upgrad',
+  },
   {
     src: '/corporate/bosch.webp',
     caption: 'BOSCH Corporate Training',
+  },
+   {
+    src: '/corporate/Collaboration4.webp',
+    caption: 'NIIT Technologies',
   },
   {
     src: '/corporate/wnstr.jpeg',
@@ -86,7 +102,7 @@ const TrainingShowcase = () => {
             Where We&apos;ve Delivered
           </span>
           <h2 className="text-2xl md:text-4xl font-bold text-gray-900 leading-snug">
-            Corporate training we&apos;ve delivered for leading companies
+            Corporate training we've delivered for leading companies
           </h2>
           <p className="text-gray-600 text-base md:text-lg leading-relaxed">
             TechPratham has partnered with enterprises and government
@@ -116,7 +132,7 @@ const TrainingShowcase = () => {
           <div className="relative w-full max-w-sm mx-auto">
             <Swiper
               modules={[Autoplay, Pagination]}
-              loop
+              loop={slides.length > 1}
               autoplay={{ delay: 3500, disableOnInteraction: false }}
               speed={700}
               pagination={{ clickable: true }}

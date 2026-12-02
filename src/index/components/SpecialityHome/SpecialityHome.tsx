@@ -22,7 +22,7 @@ const stepData: Step[] = [
     title: "Live Class with Industry Use Cases",
     label: "Live Classes",
     icon: "/home/speciality/icons/1.svg",
-    image: "/course/assessment.jpg",
+    image: "/course/assessment.webp",
     points: [
       "Interactive learning",
       "Real-world examples",

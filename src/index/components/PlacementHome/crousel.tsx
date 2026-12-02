@@ -63,12 +63,25 @@ export default function ThreeDCarousel() {
   }, []);
 
   // Determine which images to display
-  const imagesToDisplay = !error && reviewImages.length > 0 
+  const baseImages = !error && reviewImages.length > 0
     ? reviewImages.map(img => ({
         src: img.imageUrl,
         alt: img.altText
       }))
     : [];
+
+  // Coverflow loop with slidesPerView="auto" needs enough slides (~2x the number
+  // visible) or Swiper logs "not enough slides for loop mode" and disables it.
+  // When the backend returns only a few reviews, repeat the set so the loop
+  // always works smoothly. Keys stay unique because they include the index.
+  const MIN_SLIDES_FOR_LOOP = 8;
+  const imagesToDisplay =
+    baseImages.length > 0 && baseImages.length < MIN_SLIDES_FOR_LOOP
+      ? Array.from(
+          { length: Math.ceil(MIN_SLIDES_FOR_LOOP / baseImages.length) },
+          () => baseImages
+        ).flat()
+      : baseImages;
 
   // Handle image click to open in full screen
  
@@ -105,7 +118,7 @@ const middleIndex = Math.floor(imagesToDisplay.length / 2);
   centeredSlides={true}
   slidesPerView="auto"
   initialSlide={middleIndex}
-  loop={true}
+  loop={imagesToDisplay.length > 3}
   autoplay={{
     delay: 1500,
     disableOnInteraction: false,
@@ -128,16 +141,16 @@ const middleIndex = Math.floor(imagesToDisplay.length / 2);
             key={`${img.src}-${idx}`}
             style={{ width: '190px', height: '400px' }}
           >
-            <div 
-              className="w-full h-full rounded-xl overflow-hidden shadow-xl cursor-pointer hover:scale-105 transition-transform duration-200"
+            <div
+              className="relative w-full h-full rounded-xl overflow-hidden shadow-xl cursor-pointer hover:scale-105 transition-transform duration-200"
             >
               <Image
                 src={img.src}
                 alt={img.alt}
                 fill
+                sizes="190px"
                 loading="lazy"
                 className="object-cover"
-               
               />
             </div>
           </SwiperSlide>

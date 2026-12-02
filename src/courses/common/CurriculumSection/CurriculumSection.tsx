@@ -80,6 +80,10 @@ const PDF_COURSES = [
   "salesforce-business-analyst-certification",
   "servicenow-developer-certification-training",
   "playwright-with-python",
+  "servicenow-agentic-ai-training",
+  "servicenow-now-assist-training",
+  "servicenow-ai-training",
+  "sap-ariba-training",
 ];
 
 // PDF paths for courses - stored in /training folder
@@ -181,6 +185,16 @@ const PDF_PATHS: Record<string, string> = {
     "/training/ServiceNow_Developer.pdf",
   "playwright-with-python":
     "/training/Playwright_with_Python.pdf",
+  "servicenow-agentic-ai-training":
+    "/training/Agentic_Ai_in_ServiceNow.pdf",
+  
+  "servicenow-now-assist-training":
+    "/training/Servicenow_Now_Assist.pdf",
+  
+  "servicenow-ai-training":
+    "/training/ServiceNow_Now_Assist_and_Agentic_AI.pdf",
+  "sap-ariba-training":
+    "/training/SAP_Ariba_Training.pdf",
 };
 
 const getPdfUrl = (courselink: string): string => {
@@ -254,7 +268,7 @@ export default function CurriculumSection({ id, course }: { id?: string; course:
 
       const source = getLeadSource();
 
-      console.log("Submitting PDF form with data:", { ...data, phone: phoneNumber, source });
+     
 
       const response = await fetch("/api/leads", {
         method: "POST",

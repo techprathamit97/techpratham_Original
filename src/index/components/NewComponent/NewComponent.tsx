@@ -203,7 +203,7 @@ export default function PromoSection({ id, initialEvents = [] }: SectionProps) {
                 {!loading && hasHirings && (
                   <Swiper
                     autoplay={{ delay: 2500 }}
-                    loop
+                    loop={hirings.length > 1}
                     modules={[Autoplay]}
                     className="h-full"
                   >
@@ -274,7 +274,7 @@ export default function PromoSection({ id, initialEvents = [] }: SectionProps) {
                 {!loading && hasPlacements && (
                   <Swiper
                     direction="vertical"
-                    loop
+                    loop={placements.length > 1}
                     autoplay={{ delay: 1500 }}
                     speed={900}
                     modules={[Autoplay]}
@@ -329,7 +329,7 @@ export default function PromoSection({ id, initialEvents = [] }: SectionProps) {
 
               <div className="h-[460px] md:h-[290px] bg-[#b30000] rounded-xl ">
                 {!loading && hasHirings && (
-                  <Swiper autoplay={{ delay: 2500 }} loop modules={[Autoplay]} className="h-full">
+                  <Swiper autoplay={{ delay: 2500 }} loop={hirings.length > 1} modules={[Autoplay]} className="h-full">
                     {hirings.map((img, index) => (
                       <SwiperSlide key={`hiring-${index}`}>
                         <div

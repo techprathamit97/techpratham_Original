@@ -1,5 +1,4 @@
 import React, { useContext, useEffect, useState, useRef, useMemo } from 'react';
-import { Input } from '@/components/ui/input';
 import {
   Cross2Icon,
   DashboardIcon,
@@ -59,6 +58,13 @@ const Navbar: React.FC<NavbarProps> = ({ navbarData }) => {
   const [navOpen, setNavOpen] = useState<boolean>(false);
   const [searchActive, setSearchActive] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
+  // The search forms are client-only (interactive, no SEO value). Rendering them
+  // only after mount makes the server output and the first client render match,
+  // which eliminates the "server HTML contains <input> in <form>" hydration
+  // mismatch — and is also robust against browser extensions (password managers,
+  // Grammarly, etc.) that inject into SSR'd form fields before hydration.
+  const [searchFormsReady, setSearchFormsReady] = useState(false);
+  useEffect(() => setSearchFormsReady(true), []);
   /** Which e-book group is expanded in the mobile menu, if any. */
   const [openEbook, setOpenEbook] = useState<string | null>(null);
 
@@ -340,11 +346,17 @@ const Navbar: React.FC<NavbarProps> = ({ navbarData }) => {
             {/* Right cluster: search + auth (lg+) / hamburger (tablet) */}
             <div className='flex items-center gap-3 shrink-0'>
               {/* Compact search (lg+) — feature kept */}
+              {searchFormsReady && (
               <form onSubmit={handleSearchSubmit} ref={searchContainerRef} className='hidden lg:flex items-center w-52'>
                 <div className='relative flex w-full items-center rounded-full border border-gray-300 bg-white overflow-hidden focus-within:ring-2 focus-within:ring-red-100 transition'>
-                  <Input
+                  <input
                     ref={searchInputRef}
-                    className='flex-1 h-8 border-0 bg-transparent pl-3 pr-2 text-sm text-gray-800 shadow-none focus-visible:ring-0'
+                    type='search'
+                    autoComplete='off'
+                    data-lpignore='true'
+                    data-1p-ignore
+                    className='flex-1 h-8 border-0 bg-transparent pl-3 pr-2 text-sm text-gray-800 shadow-none outline-none focus:outline-none [&::-webkit-search-cancel-button]:hidden'
+                    name='search'
                     placeholder='Search courses...'
                     aria-label='Search courses'
                     value={searchQuery}
@@ -360,6 +372,7 @@ const Navbar: React.FC<NavbarProps> = ({ navbarData }) => {
                   </button>
                 </div>
               </form>
+              )}
 
               {/* Auth: Sign Up pill / avatar (lg+) */}
               <div className='hidden lg:flex items-center'>
@@ -410,10 +423,16 @@ const Navbar: React.FC<NavbarProps> = ({ navbarData }) => {
               </div>
             </Link>
 
+            {searchFormsReady && (
             <form onSubmit={handleSearchSubmit} ref={searchMobileFormRef} className='flex flex-1 max-w-[190px]'>
-              <Input
+              <input
                 ref={searchInputRef}
-                className='w-full h-9 bg-white text-black rounded-r-none rounded-l-md text-sm border-gray-300'
+                type='search'
+                autoComplete='off'
+                data-lpignore='true'
+                data-1p-ignore
+                className='w-full h-9 bg-white text-black rounded-r-none rounded-l-md text-sm border border-gray-300 px-3 outline-none focus:outline-none [&::-webkit-search-cancel-button]:hidden'
+                name='search'
                 placeholder='Search...'
                 aria-label='Search courses'
                 value={searchQuery}
@@ -428,6 +447,7 @@ const Navbar: React.FC<NavbarProps> = ({ navbarData }) => {
                 <Search className='w-4 h-4' />
               </button>
             </form>
+            )}
 
             <button
               onClick={handleNavToggle}

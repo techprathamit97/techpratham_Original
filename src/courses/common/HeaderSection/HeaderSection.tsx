@@ -99,6 +99,14 @@ const HeaderSection = ({ course }: any) => {
     const [submitSuccess, setSubmitSuccess] = useState(false);
     const [submitError, setSubmitError] = useState('');
 
+    // The enquiry form is interactive and not needed for SSR/SEO. Rendering it
+    // only after mount makes the server output and first client render match,
+    // eliminating the "server HTML contains <input> in <form>" hydration
+    // mismatch (also robust against form-injecting browser extensions). A
+    // same-size placeholder reserves its space so there is no layout shift.
+    const [formReady, setFormReady] = useState(false);
+    useEffect(() => setFormReady(true), []);
+
     // Fetch category slug when component mounts or course changes
     useEffect(() => {
         const fetchCategorySlug = async () => {
@@ -273,6 +281,10 @@ const HeaderSection = ({ course }: any) => {
 
                 {/* Right Side: Dark Enquiry Form */}
                 <div className="w-full max-w-[340px] justify-self-center md:justify-self-end">
+                    {!formReady && (
+                        <div className="rounded-2xl w-full min-h-[480px] bg-[#1a1440]/30 backdrop-blur-md" aria-hidden="true" />
+                    )}
+                    {formReady && (
                     <form
                         onSubmit={handleSubmit(onSubmit)}
                         className="enquire-glow-border relative bg-[#1a1440]/30 backdrop-blur-md rounded-2xl p-6 shadow-[0_0_45px_rgba(255,46,65,0.18)] w-full flex flex-col gap-4 text-gray-100"
@@ -366,6 +378,7 @@ const HeaderSection = ({ course }: any) => {
                         
                        
                     </form>
+                    )}
                 </div>
 
             </div>

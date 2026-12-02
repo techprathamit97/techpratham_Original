@@ -16,7 +16,7 @@ const AssesmentSection = ({ course }: any) => {
                     </Link>
                 </div>
                 <div className='w-full h-auto'>
-                    <Image src='/course/assessment.jpg' alt='' width={400} height={300} className='h-full w-auto' />
+                    <Image src='/course/assessment.webp' alt='' width={400} height={300} className='h-full w-auto' />
                 </div>
             </div>
         </div>

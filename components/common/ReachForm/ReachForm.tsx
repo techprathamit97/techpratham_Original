@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ChevronDownIcon } from '@radix-ui/react-icons';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import PhoneInput from '../PhoneInput/PhoneInput';
 import { getLeadSource } from '@/lib/leadSourceDetection';
@@ -14,6 +14,15 @@ const ReachForm = () => {
     const { register, handleSubmit, reset, setValue } = useForm();
     const [submitting, setSubmitting] = useState(false);
     const [submitSuccess, setSubmitSuccess] = useState(false);
+
+    // This is a client-only floating widget (no SEO value). It mixes a
+    // controlled input (PhoneInput) with react-hook-form uncontrolled inputs,
+    // which produced a hydration mismatch when SSR'd and hydrated eagerly at the
+    // top of the homepage. Rendering only after mount makes the server output and
+    // the client's first render identical (both render nothing), which removes
+    // the mismatch entirely — the widget then appears instantly after hydration.
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => setMounted(true), []);
 
     const onSubmit = async (data: any) => {
         // Prevent submission if phone is invalid
@@ -68,6 +77,9 @@ const ReachForm = () => {
             setSubmitting(false);
         }
     };
+
+    // Render nothing until mounted so SSR and the first client render match.
+    if (!mounted) return null;
 
     return (
         <div className="md:w-64 w-72 fixed right-0 bottom-0 z-[100] md:flex hidden flex-col">

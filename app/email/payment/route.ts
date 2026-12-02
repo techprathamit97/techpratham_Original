@@ -19,7 +19,7 @@ export async function POST(request: Request) {
       request.headers.get("x-client-ip") ||
       "Unknown IP";
 
-    console.log("Payment Form Submitted From IP:", realIp);
+   
 
     await resend.emails.send({
       from: "TechPratham <noreply@techpratham.com>",

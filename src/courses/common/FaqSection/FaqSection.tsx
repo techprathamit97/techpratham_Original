@@ -45,11 +45,14 @@ const FaqSection = ({ id, course }: Props) => {
   const hasDumps = !!aboutCert;
 
   /* ================= VIEWPORT ================= */
-  const [isMobileView, setIsMobileView] = useState(
-    typeof window !== "undefined" && window.innerWidth < 1024
-  );
+  // Initialise to `false` so the first client render matches the server (where
+  // `window` is undefined). The real viewport value is applied in the effect
+  // below, after mount — initialising it from `window.innerWidth` here would
+  // make the first client render differ from the server and break hydration.
+  const [isMobileView, setIsMobileView] = useState(false);
   useEffect(() => {
     const handleResize = () => setIsMobileView(window.innerWidth < 1024);
+    handleResize(); // set correct value on mount
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);

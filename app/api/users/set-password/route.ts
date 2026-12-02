@@ -53,7 +53,6 @@ export async function POST(req: Request) {
     // Update user password
     await User.findByIdAndUpdate(user._id, { password: hashedPassword });
 
-    console.log(`Password set for user: ${email}`);
 
     return NextResponse.json({
       success: true,

@@ -23,7 +23,7 @@ const CourseCertification = () => {
         grabCursor={true}
         centeredSlides={true}
         slidesPerView={'auto'}
-        loop={true}
+        loop={client.length > 3}
         pagination={{
           clickable: true,
         }}

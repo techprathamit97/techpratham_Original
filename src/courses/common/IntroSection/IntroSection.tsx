@@ -105,6 +105,8 @@ const IntroSection = ({ id, course }: any) => {
                     <img
                       src={youtubeThumbnail}
                       alt="Video Thumbnail"
+                      width={480}
+                      height={360}
                       className="w-full h-full object-cover"
                       loading="lazy"
                     />

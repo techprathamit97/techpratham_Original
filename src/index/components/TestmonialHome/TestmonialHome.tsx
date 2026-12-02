@@ -143,7 +143,7 @@ const TestmonialHome = () => {
             delay: 2500,
             disableOnInteraction: false,
           }}
-          loop={true}
+          loop={reviews.length > 3}
           modules={[Autoplay]}
           className="mySwiper testimonialStyle"
         >

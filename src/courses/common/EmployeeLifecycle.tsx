@@ -36,7 +36,7 @@ const EmployeeLifecycle: React.FC = () => {
             <div className="flex w-full min-w-[1000px] md:h-10 h-8 drop-shadow-2xl">
               {sections.map((step, index) => (
                 <div
-                  key={step.id}
+                  key={step.label}
                   onClick={() => scrollToSection(step.id)}
                   className={`flex-1 relative group cursor-pointer transition-all duration-500 ease-out ${
                     index !== 0 ? "-ml-[14px]" : ""

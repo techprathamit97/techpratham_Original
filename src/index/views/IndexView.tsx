@@ -21,6 +21,31 @@ const sectionFallback = (minHeight: number) => () => (
   <div style={{ minHeight }} aria-hidden="true" />
 );
 
+// ---------------------------------------------------------------------------
+// CVSection — wraps a below-the-fold section so iOS Safari / WebKit can SKIP
+// rendering and release the decoded-image + paint memory of sections that are
+// scrolled off screen (`content-visibility: auto`). This directly lowers the
+// peak renderer memory that was crashing the tab on iPhones during fast
+// scrolling ("A problem repeatedly occurred" = WebKit content-process killed
+// for memory). `contain-intrinsic-size` reserves an estimated height so the
+// scrollbar stays stable; the `auto` keyword lets the browser remember each
+// section's real height after it has been rendered once, so re-scrolling is
+// smooth. `w-full` preserves the full-width layout (the parent flex column is
+// `items-center`, which would otherwise shrink a bare wrapper to content width).
+//
+// NOTE: sections that render a `position: fixed` modal / popup are deliberately
+// NOT wrapped — content-visibility applies layout + paint containment, which
+// establishes a containing block and clips overflow, breaking a full-screen
+// overlay even while the section is on screen.
+const CVSection: React.FC<{ h?: number; children: React.ReactNode }> = ({ h = 400, children }) => (
+  <div
+    className="w-full"
+    style={{ contentVisibility: 'auto', containIntrinsicSize: `auto ${h}px` } as React.CSSProperties}
+  >
+    {children}
+  </div>
+);
+
 // ClientHome pulls in framer-motion (the animated logo cloud). It sits just
 // below the hero but is not the LCP element, so we defer its JS chunk to keep
 // framer-motion out of the initial bundle. SSR stays on so the markup is in the
@@ -147,35 +172,38 @@ const IndexView: React.FC<IndexViewProps> = ({
 
       <HeroHome />
 
-      <ClientHome />
+      <CVSection h={200}><ClientHome /></CVSection>
 
       {/* <section id="courses"> */}
-  <CoursesHome initialGroupedCourses={initialGroupedCourses} />
-{/* </section> */}
+      <CVSection h={800}><CoursesHome initialGroupedCourses={initialGroupedCourses} /></CVSection>
+      {/* </section> */}
+
+      {/* NewComponent, FreeClass and LinkdinCommunities each render a
+          position:fixed modal/popup, so they are intentionally left un-wrapped
+          (content-visibility would break the full-screen overlay). */}
       <NewComponent initialEvents={initialEvents} />
       <FreeClass/>
       <LinkdinCommunities/>
 
-      <CareerHome />
+      <CVSection h={400}><CareerHome /></CVSection>
 
       {/* <CertificationHome /> */}
 
-      <RecognitionHome />
+      <CVSection h={400}><RecognitionHome /></CVSection>
 
-      <PlacementHome />
+      <CVSection h={400}><PlacementHome /></CVSection>
 
-      <SpecialityHome />
+      <CVSection h={400}><SpecialityHome /></CVSection>
 
-      
-
+      {/* Youtub (BannerAbout) renders a position:fixed video modal → not wrapped. */}
       <Youtub />
 
-      <AlumniHome />
-<EducatorHome />
-      <TestmonialHome />
+      <CVSection h={300}><AlumniHome /></CVSection>
+      <CVSection h={400}><EducatorHome /></CVSection>
+      <CVSection h={400}><TestmonialHome /></CVSection>
 
-      <BlogsHome />
-<NewsHighlights/>
+      <CVSection h={400}><BlogsHome /></CVSection>
+      <CVSection h={300}><NewsHighlights/></CVSection>
       <section id="contact">
   {/* <ContactHome /> */}
 </section>

@@ -142,7 +142,7 @@ const BlogsHome = () => {
               pauseOnMouseEnter: true,
             }}
             spaceBetween={20}
-            loop={true}
+            loop={posts.length > 4}
             breakpoints={{
               0: {
                 slidesPerView: 1,

@@ -127,11 +127,11 @@ const Footer = () => {
               {/* Phone numbers with country flags */}
               <div className="flex flex-col gap-1 mt-1">
                 <a href="tel:+918882178896" className="flex items-center gap-2 text-white/80 hover:text-[#E3172C] transition-colors">
-                  <Image src="/course/icons/indian.jpg" alt="India" width={16} height={16} />
+                  <Image src="/course/icons/indian.jpg" alt="India" width={16} height={16} className="w-4 h-4 object-cover rounded-[2px]" />
                   +91-8882178896
                 </a>
                 <a href="tel:+13434770926" className="flex items-center gap-2 text-white/80 hover:text-[#E3172C] transition-colors">
-                  <Image src="/course/icons/uslogo.png" alt="US" width={16} height={16} />
+                  <Image src="/course/icons/uslogo.png" alt="US" width={16} height={16} className="w-4 h-4 object-cover rounded-[2px]" />
                   +1 (343) 477-0926
                 </a>
               </div>

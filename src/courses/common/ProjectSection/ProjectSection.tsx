@@ -568,9 +568,9 @@ const gridCols =
                     <Image
                       src={item.logo}
                       alt={item.company || "project-logo"}
-                      width={180}
+                      width={160}
                       height={64}
-                      className="h-auto w-40 max-h-16 object-contain"
+                      className="shrink-0 w-[160px] h-[64px] object-contain"
                     />
                   ) : (
                     <>
@@ -606,12 +606,12 @@ const gridCols =
                       </h4>
 
                       <ul className="space-y-2 text-sm text-gray-200">
-                        {item.liveWork.flatMap((work: string) =>
+                        {item.liveWork.flatMap((work: string, wi: number) =>
                           work
                             .split(/\n|<br\s*\/?>/gi)
                             .filter((line) => line.trim() !== "")
                             .map((line: string, i: number) => (
-                              <li key={i} className="flex items-start gap-2">
+                              <li key={`${wi}-${i}`} className="flex items-start gap-2">
                                 <span className="mt-[2px] flex-shrink-0 text-[#C6151D]">✔</span>
                                 <span>{line.trim()}</span>
                               </li>
@@ -652,7 +652,7 @@ const gridCols =
                       alt="company-logo"
                       width={100}
                       height={40}
-                      className="object-contain"
+                      className="shrink-0 w-[100px] h-[40px] object-contain"
                     />
                   </div>
 

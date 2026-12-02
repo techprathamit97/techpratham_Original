@@ -34,14 +34,29 @@ const montserrat = Montserrat({
 function MyApp({ Component, pageProps }: AppProps) {
 
   const router = useRouter();
-  // Backend pages (account / accountant / admin dashboards): hide the chat
-  // launcher AND the WebGL splash cursor here. Everything else (analytics,
-  // Crisp scripts, etc.) stays unchanged.
+
   const isBackendPage = ["/account", "/accountant", "/admin"].some(
     (p) => router.pathname === p || router.pathname.startsWith(p + "/")
   );
 
   const [loadAnalytics, setLoadAnalytics] = useState(false);
+
+  // SplashCursor is a full-screen, per-frame gooey pointer-trail effect. On
+  // touch devices there is no hover cursor, so it renders nothing useful while
+  // still running a requestAnimationFrame repaint loop — pure CPU/GPU/memory
+  // cost that inflates mobile Total Blocking Time and adds to the iOS memory
+  // pressure that was crashing the tab. Render it ONLY on devices with a real
+  // (fine, hovering) pointer, i.e. desktops. Defaults to false so it is never
+  // rendered on the server or on the first mobile paint.
+  const [isFinePointer, setIsFinePointer] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia?.('(hover: hover) and (pointer: fine)');
+    if (!mq) return;
+    setIsFinePointer(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setIsFinePointer(e.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
 
   useEffect(() => {
     if (loadAnalytics) return;
@@ -84,7 +99,7 @@ function MyApp({ Component, pageProps }: AppProps) {
       {/* Site-wide fluid splash cursor (WebGL). Full-screen fixed overlay with
           pointer-events: none, so it never blocks clicks. Hidden on the
           account/accountant/admin backend pages. */}
-      {!isBackendPage && (
+      {!isBackendPage && isFinePointer && (
       <SplashCursor
         colors={["#ff2a3b", "#1B1445"]}
         rainbow={false}
@@ -114,34 +129,6 @@ function MyApp({ Component, pageProps }: AppProps) {
           y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
         })(window, document, "clarity", "script", "u2rxsd55s3");
       `}
-      </Script>
-      )}
-      {/* Facebook Pixel — loaded on first interaction (see loadAnalytics). */}
-      {loadAnalytics && (
-      <Script
-        id="facebook-pixel"
-        strategy="afterInteractive"
-      >
-        {`
-    !function(f,b,e,v,n,t,s)
-    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-    if(!f._fbq)f._fbq=n;
-    n.push=n;
-    n.loaded=!0;
-    n.version='2.0';
-    n.queue=[];
-    t=b.createElement(e);
-    t.async=!0;
-    t.src=v;
-    s=b.getElementsByTagName(e)[0];
-    s.parentNode.insertBefore(t,s);
-    }(window, document,'script',
-    'https://connect.facebook.net/en_US/fbevents.js');
-
-    fbq('init', '4625299514420327');
-    fbq('track', 'PageView');
-  `}
       </Script>
       )}
       {/* Crisp live chat — loaded on first interaction (see loadAnalytics),
@@ -313,15 +300,6 @@ function MyApp({ Component, pageProps }: AppProps) {
           width="0"
           style={{ display: "none", visibility: "hidden" }}
         ></iframe>
-      </noscript>
-      <noscript>
-        <img
-          height="1"
-          width="1"
-          style={{ display: "none" }}
-          src="https://www.facebook.com/tr?id=4625299514420327&ev=PageView&noscript=1"
-          alt=""
-        />
       </noscript>
   </div>
   );

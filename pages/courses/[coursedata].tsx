@@ -130,6 +130,16 @@ export const getServerSideProps: GetServerSideProps<CourseDataPageProps> = async
     }
 
     const courseData: Course = await response.json();
+
+    // Trim large HTML fields that are NOT rendered on the public course page
+    // (the page uses `curriculum_data` / `interview_questions_data` instead).
+    // `curriculum` and `interview` are legacy String blobs used only by the
+    // admin editor, so shipping them in the SSR props just bloats the page data
+    // (Next's "large-page-data" 128 kB warning). Dropping them here keeps the
+    // admin API untouched while shrinking what's serialized into the HTML.
+    delete (courseData as any).curriculum;
+    delete (courseData as any).interview;
+
     return { props: { course: courseData, error: null, navbarData } };
 
   } catch (err) {

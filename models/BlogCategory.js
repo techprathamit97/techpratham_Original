@@ -35,7 +35,6 @@ const blogCategorySchema = new mongoose.Schema(
 );
 
 // Indexes
-blogCategorySchema.index({ slug: 1 }, { unique: true });
 blogCategorySchema.index({ isActive: 1, order: 1 });
 blogCategorySchema.index({ parentCategory: 1 });
 

@@ -20,7 +20,6 @@ const salesPersonSchema = new mongoose.Schema(
 );
 
 // Create indexes for the new collection
-salesPersonSchema.index({ name: 1 }, { unique: true });
 salesPersonSchema.index({ isActive: 1 });
 
 // Ensure model is not re-compiled

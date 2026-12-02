@@ -118,7 +118,8 @@ const HeroHome = () => {
             ref={posterRef}
             src={HERO_POSTER}
             alt=""
-            fetchPriority="high"
+            // @ts-expect-error fetchpriority is a valid HTML attribute; React 18 needs it lowercase
+            fetchpriority="high"
             decoding="async"
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
