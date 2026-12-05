@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { GetServerSideProps, GetServerSidePropsContext } from 'next';
+import { safeJsonLd } from '@/lib/safeJsonLd';
 
 // Old navbar kept as backup, uncomment to roll back:
 
@@ -13,6 +14,7 @@ import { GetServerSideProps, GetServerSidePropsContext } from 'next';
 import Navbar from '@/src/common/Navbar/Navbar'; // Navbar2 only on home page
 import Footer from '@/src/common/Footer/Footer';
 import { getNavbarData, NavbarData } from '@/utils/navbarData';
+import { internalFetch } from '@/lib/internalFetch';
 import EmployeeLifecycle from '@/src/courses/common/EmployeeLifecycle';
 import ClientHome from '@/src/index/components/ClientHome/ClientHome';
 import HeaderSection from '@/src/courses/common/HeaderSection/HeaderSection';
@@ -110,7 +112,7 @@ export const getServerSideProps: GetServerSideProps<CourseDataPageProps> = async
     
     // Fetch course data and navbar data in parallel
     const [response, navbarData] = await Promise.all([
-      fetch(apiUrl, {
+      internalFetch(apiUrl, {
         headers: {
           'Content-Type': 'application/json',
           'Cache-Control': 'no-cache',
@@ -498,7 +500,7 @@ const safeCourse = {
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdArray).replace(/</g, '\\u003c') }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLdArray) }}
       />
 
       <Navbar navbarData={navbarData} />

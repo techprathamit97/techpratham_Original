@@ -365,10 +365,10 @@ const Navbar: React.FC<NavbarProps> = ({ navbarData }) => {
                   />
                   <button
                     type='submit'
-                    className='flex h-8 w-9 shrink-0 items-center justify-center bg-[#ff2a3b] text-white transition hover:brightness-110'
+                    className='flex h-8 w-9 shrink-0 items-center justify-center bg-[#ff2a3b] transition hover:brightness-110'
                     aria-label='Search'
                   >
-                    <Search className='w-4 h-4' />
+                  
                   </button>
                 </div>
               </form>

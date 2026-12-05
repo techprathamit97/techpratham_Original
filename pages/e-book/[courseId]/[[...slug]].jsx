@@ -8,6 +8,7 @@ import { puckConfig } from "@/src/lms/puckConfig";
 import { IndexController } from "@/src/index/controller/IndexController";
 import { withNavbarSSR } from '@/utils/withNavbarSSR';
 import LeadForm from '@/components/common/LeadForm/LeadForm';
+import { safeJsonLd } from '@/lib/safeJsonLd';
 
 /* ---------- SCHEMA HELPERS ---------- */
 
@@ -462,7 +463,7 @@ export default function CoursePage({ navbarData }) {
           <script
             key={`schema-${i}`}
             type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+            dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
           />
         ))}
       </Head>

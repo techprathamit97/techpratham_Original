@@ -170,6 +170,31 @@ export function middleware(req: NextRequest) {
   }
 
   /**
+   * "Organization only" gate — blocks external tools (Postman / curl / scrapers).
+   *
+   * A genuine browser fetch from our own pages sends Sec-Fetch-Site: same-origin
+   * (or same-site). Our server-to-server SSR renders send the x-internal-request
+   * secret (see lib/internalFetch.ts). Anything with NEITHER — Postman, curl —
+   * is rejected with the same message other sites use.
+   *
+   * ACTIVE ONLY when INTERNAL_API_SECRET is set, so leaving it unset preserves
+   * the previous permissive behaviour (fail-open — can never take the site down).
+   *
+   * NOTE: HTTP headers are forgeable, so this only raises the floor against
+   * casual direct access. Truly sensitive endpoints still need per-endpoint auth
+   * (see lib/apiAuth.ts) — this is not a substitute for it.
+   */
+  const orgSecret = process.env.INTERNAL_API_SECRET;
+  if (orgSecret) {
+    const site = req.headers.get("sec-fetch-site");
+    const isBrowserSameOrigin = site === "same-origin" || site === "same-site";
+    const isInternal = req.headers.get("x-internal-request") === orgSecret;
+    if (!isBrowserSameOrigin && !isInternal) {
+      return deny("Routes are only accessible by the organization.", 403);
+    }
+  }
+
+  /**
    * 2. Reject requests that a browser has explicitly marked as cross-site.
    *
    * Only applied when Sec-Fetch-Site is actually present. A MISSING header must

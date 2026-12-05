@@ -7,6 +7,7 @@ import Script from 'next/script';
 import { getNavbarData, NavbarData } from '@/utils/navbarData';
 import { getTrendingCourses, getGroupedCourses, getEvents } from '@/lib/homeData';
 import LeadForm from '@/components/common/LeadForm/LeadForm';
+import { safeJsonLd } from '@/lib/safeJsonLd';
 
 
 interface Course {
@@ -143,7 +144,7 @@ const IndexPage: NextPage<IndexPageProps> = ({ trendingCourses, groupedCourses, 
       <Script
         id="home-schema"
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
       <IndexController navbarData={navbarData} useNavbar2={true}>
         <Head>

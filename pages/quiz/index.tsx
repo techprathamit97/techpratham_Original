@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { internalFetch } from '@/lib/internalFetch';
 import { GetServerSideProps } from 'next';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -310,7 +311,7 @@ export const getServerSideProps: GetServerSideProps = withNavbarSSR(async () => 
   try {
     // Fetch quizzes
     const baseUrl = process.env.NEXTAUTH_URL || 'http://localhost:3000';
-    const quizzesRes = await fetch(`${baseUrl}/api/quiz?active=true`);
+    const quizzesRes = await internalFetch(`${baseUrl}/api/quiz?active=true`);
     const quizzes = quizzesRes.ok ? await quizzesRes.json() : [];
 
     // Extract unique categories

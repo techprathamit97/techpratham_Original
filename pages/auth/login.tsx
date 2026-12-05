@@ -155,7 +155,7 @@ const Login = () => {
 
           <h2 className="text-3xl font-semibold mb-8 text-center">Sign in</h2>
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <form method="post" onSubmit={handleSubmit} className="flex flex-col gap-4">
 
             <Label htmlFor="email" className="text-white">
               Email Address

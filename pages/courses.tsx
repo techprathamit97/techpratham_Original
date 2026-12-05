@@ -4,6 +4,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Head from 'next/head';
+import { internalFetch } from '@/lib/internalFetch';
 import Script from 'next/script';
 import type { NextPage, GetServerSideProps } from 'next';
 import CoursesView from '@/src/courses/views/CoursesView';
@@ -161,7 +162,7 @@ export const getServerSideProps: GetServerSideProps<CoursesPageProps> = async (c
     const protocol = context.req.headers.host?.includes('localhost') ? 'http' : 'https';
     const baseUrl = `${protocol}://${context.req.headers.host}`;
 
-    const res = await fetch(`${baseUrl}/api/get-course/pages?page=1`);
+    const res = await internalFetch(`${baseUrl}/api/get-course/pages?page=1`);
 
     if (!res.ok) {
       throw new Error('Failed to fetch courses');
@@ -175,7 +176,7 @@ export const getServerSideProps: GetServerSideProps<CoursesPageProps> = async (c
     // Fetch grouped courses for CoursesView
     let groupedCourses: CourseCategory[] = [];
     try {
-      const groupedRes = await fetch(`${baseUrl}/api/course/fetch-grouped`);
+      const groupedRes = await internalFetch(`${baseUrl}/api/course/fetch-grouped`);
       if (groupedRes.ok) {
         groupedCourses = await groupedRes.json();
       }

@@ -202,7 +202,7 @@ const IndexView: React.FC<IndexViewProps> = ({
       <CVSection h={400}><EducatorHome /></CVSection>
       <CVSection h={400}><TestmonialHome /></CVSection>
 
-      <CVSection h={400}><BlogsHome /></CVSection>
+      {/* <CVSection h={400}><BlogsHome /></CVSection> */}
       <CVSection h={300}><NewsHighlights/></CVSection>
       <section id="contact">
   {/* <ContactHome /> */}

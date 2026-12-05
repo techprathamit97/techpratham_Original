@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { internalFetch } from '@/lib/internalFetch';
 import { clearNavbarCache } from '@/utils/navbarData';
 import { clearFetchGroupedCache } from '@/lib/courseCache';
 
@@ -14,7 +15,7 @@ export async function POST(request: NextRequest) {
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || process.env.NEXTAUTH_URL || 'http://localhost:3000';
     
     // Force refresh fetch-grouped with cache busting
-    const fetchGroupedResponse = await fetch(`${baseUrl}/api/course/fetch-grouped?bustCache=true`, {
+    const fetchGroupedResponse = await internalFetch(`${baseUrl}/api/course/fetch-grouped?bustCache=true`, {
       headers: {
         'Cache-Control': 'no-cache, no-store, must-revalidate',
         'Pragma': 'no-cache'
@@ -22,7 +23,7 @@ export async function POST(request: NextRequest) {
     });
     
     // Force refresh regular course fetch
-    const fetchResponse = await fetch(`${baseUrl}/api/course/fetch?bustCache=true`, {
+    const fetchResponse = await internalFetch(`${baseUrl}/api/course/fetch?bustCache=true`, {
       headers: {
         'Cache-Control': 'no-cache, no-store, must-revalidate',
         'Pragma': 'no-cache'

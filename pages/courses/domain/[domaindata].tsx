@@ -1,4 +1,6 @@
 import ReachForm from '@/components/common/ReachForm/ReachForm';
+import { internalFetch } from '@/lib/internalFetch';
+import { safeJsonLd } from '@/lib/safeJsonLd';
 import ToolTip from '@/components/common/ToolTip/ToolTip';
 import { Button } from '@/components/ui/button';
 import Footer from '@/src/common/Footer/Footer';
@@ -221,7 +223,7 @@ const DomainDataPage: React.FC<DomainDataPageProps> = ({ initialCourses, domainS
                 <script
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{
-                        __html: JSON.stringify({
+                        __html: safeJsonLd({
                             "@context": "https://schema.org",
                             "@type": "CollectionPage",
                             "name": `${domainName} Courses`,
@@ -383,7 +385,7 @@ export const getServerSideProps: GetServerSideProps<DomainDataPageProps> = async
         const baseUrl = `${protocol}://${context.req.headers.host}`;
         
         // First, fetch categories to find the category name from slug
-        const categoriesResponse = await fetch(`${baseUrl}/api/category/fetch`);
+        const categoriesResponse = await internalFetch(`${baseUrl}/api/category/fetch`);
 
         /**
          * The slug must map to a real category. Without this check any value
@@ -408,7 +410,7 @@ export const getServerSideProps: GetServerSideProps<DomainDataPageProps> = async
 
         // Fetch courses and navbar data in parallel using the category name
         const [response, navbarData] = await Promise.all([
-            fetch(`${baseUrl}/api/course/filtered/get-all?category=${encodeURIComponent(categoryName)}`),
+            internalFetch(`${baseUrl}/api/course/filtered/get-all?category=${encodeURIComponent(categoryName)}`),
             getNavbarData()
         ]);
 

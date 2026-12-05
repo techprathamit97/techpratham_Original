@@ -324,11 +324,61 @@ const nextConfig = {
   // these with its own "Browser Cache TTL" — set that to "Respect Existing
   // Headers" for these values to actually reach the browser.
   async headers() {
+    // Baseline security headers applied to every response. These address the
+    // scanner findings: HSTS not enabled, CSP not implemented, Permissions-Policy
+    // missing, and clickjacking exposure.
+    const securityHeaders = [
+      // Force HTTPS for two years. includeSubDomains covers every *.techpratham
+      // host — REMOVE it if any subdomain is still served over plain HTTP, or
+      // browsers will refuse to load it. `preload` is intentionally omitted:
+      // submitting to the preload list is effectively irreversible, so opt in
+      // separately once you are certain every subdomain is HTTPS-only.
+      {
+        key: 'Strict-Transport-Security',
+        value: 'max-age=63072000; includeSubDomains',
+      },
+      // Stop MIME sniffing.
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      // Legacy clickjacking protection (superseded by frame-ancestors below for
+      // modern browsers, kept for older ones).
+      { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+      // Don't leak full URLs (which can contain sensitive query data) to other
+      // origins via the Referer header.
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      // Deny powerful browser features the site does not use.
+      {
+        key: 'Permissions-Policy',
+        value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=(), browsing-topics=()',
+      },
+      // Minimal, non-breaking CSP: nobody but this origin may frame the site,
+      // and any stray http:// subresource is auto-upgraded to https. A full
+      // script/style policy is deliberately NOT set here — it needs to be built
+      // and tested against Next.js inline scripts, Google sign-in, YouTube and
+      // Sanity before it can be enforced without breaking the site.
+      {
+        key: 'Content-Security-Policy',
+        value: "frame-ancestors 'self'; upgrade-insecure-requests",
+      },
+    ];
+
     return [
       {
         source: '/:all*(jpg|jpeg|png|gif|webp|avif|svg|ico|mp4|webm|woff|woff2|ttf|otf)',
         headers: [
           { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+        ],
+      },
+      // Security headers on every route.
+      {
+        source: '/:path*',
+        headers: securityHeaders,
+      },
+      // Never cache authentication pages — they are user-specific and sensitive
+      // (addresses the "Sensitive pages could be cached" finding).
+      {
+        source: '/auth/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'no-store, max-age=0, must-revalidate' },
         ],
       },
     ];

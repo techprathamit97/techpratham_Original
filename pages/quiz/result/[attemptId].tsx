@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { internalFetch } from '@/lib/internalFetch';
 import { GetServerSideProps } from 'next';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -590,7 +591,7 @@ export const getServerSideProps: GetServerSideProps = withNavbarSSR(async (conte
   try {
     const protocol = context.req.headers.host?.includes('localhost') ? 'http' : 'https';
     const baseUrl = process.env.NEXTAUTH_URL || `${protocol}://${context.req.headers.host}`;
-    const response = await fetch(`${baseUrl}/api/quiz/attempt/${attemptId}`);
+    const response = await internalFetch(`${baseUrl}/api/quiz/attempt/${attemptId}`);
     
     if (!response.ok) {
       return {

@@ -1,4 +1,6 @@
 import { GetServerSideProps } from 'next';
+import { internalFetch } from '@/lib/internalFetch';
+import { safeJsonLd } from '@/lib/safeJsonLd';
 import Head from 'next/head';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -501,12 +503,12 @@ export default function BlogPostPage({ navbarData, post, relatedPosts, isPreview
           <script
             key={index}
             type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+            dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
           />
         ))}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbSchema) }}
         />
       </Head>
 
@@ -778,7 +780,7 @@ export const getServerSideProps: GetServerSideProps = async ({ params, query }) 
     const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
     
     // Use unified API to fetch blog post (handles both custom and Sanity)
-    const response = await fetch(`${baseUrl}/api/blog/unified/${slug}`);
+    const response = await internalFetch(`${baseUrl}/api/blog/unified/${slug}`);
     
     if (!response.ok) {
       return { notFound: true };
@@ -812,7 +814,7 @@ export const getServerSideProps: GetServerSideProps = async ({ params, query }) 
     }
 
     // Fetch related posts using unified API
-    const relatedResponse = await fetch(
+    const relatedResponse = await internalFetch(
       `${baseUrl}/api/blog/unified?category=${data.post.categorySlug}&limit=3&status=published`
     );
     const relatedData = await relatedResponse.json();

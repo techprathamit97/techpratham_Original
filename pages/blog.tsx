@@ -1,4 +1,5 @@
 import { GetServerSideProps } from 'next';
+import { internalFetch } from '@/lib/internalFetch';
 import Head from 'next/head';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -400,11 +401,11 @@ export const getServerSideProps: GetServerSideProps = async ({ query }) => {
     // Fetch all data in parallel for better performance
     const [postsResponse, categoriesResponse, navbarResult] = await Promise.all([
       Promise.race([
-        fetch(`${baseUrl}/api/blog/unified?status=published&page=${page}&limit=${limit}`, fetchOptions),
+        internalFetch(`${baseUrl}/api/blog/unified?status=published&page=${page}&limit=${limit}`, fetchOptions),
         new Promise((_, reject) => setTimeout(() => reject(new Error('Posts API timeout')), 10000))
       ]) as Promise<Response>,
       Promise.race([
-        fetch(`${baseUrl}/api/blog/categories/unified?includePostCount=true`, fetchOptions),
+        internalFetch(`${baseUrl}/api/blog/categories/unified?includePostCount=true`, fetchOptions),
         new Promise((_, reject) => setTimeout(() => reject(new Error('Categories API timeout')), 10000))
       ]) as Promise<Response>,
       (async () => {

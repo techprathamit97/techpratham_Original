@@ -181,7 +181,7 @@ const SuperUserLogin = () => {
               </p>
 
               {!otpStep ? (
-                <form onSubmit={handleCredentialsSubmit} className="flex flex-col gap-4">
+                <form method="post" onSubmit={handleCredentialsSubmit} className="flex flex-col gap-4">
                   <Label htmlFor="email" className="text-white">Email Address</Label>
                   <Input type="email" id="email" placeholder="admin@techpratham.com" className="bg-white text-black" required />
 
@@ -225,7 +225,7 @@ const SuperUserLogin = () => {
                   </Button>
                 </form>
               ) : (
-                <form onSubmit={handleOtpSubmit} className="flex flex-col gap-4">
+                <form method="post" onSubmit={handleOtpSubmit} className="flex flex-col gap-4">
                   {info && <div className="text-green-300 text-sm text-center">{info}</div>}
 
                   <Label htmlFor="otp" className="text-white">One-Time Password (OTP)</Label>

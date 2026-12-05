@@ -1,4 +1,6 @@
 import { GetServerSideProps } from 'next';
+import { internalFetch } from '@/lib/internalFetch';
+import { safeJsonLd } from '@/lib/safeJsonLd';
 import Head from 'next/head';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -115,7 +117,7 @@ export default function CategoryPage({
           <script
             type="application/ld+json"
             dangerouslySetInnerHTML={{
-              __html: JSON.stringify({
+              __html: safeJsonLd({
                 "@context": "https://schema.org",
                 "@type": "CollectionPage",
                 "name": `${currentCategory.name} - TechPratham Blog`,
@@ -389,8 +391,8 @@ export const getServerSideProps: GetServerSideProps = async ({ params, query }) 
     // (previously: posts, then categories up to twice, then navbar, one after another).
     const navbarSSRFunction = withNavbarSSR<{ navbarData: any }>();
     const [postsResponse, categoriesResponse, navbarResult] = await Promise.all([
-      fetch(`${baseUrl}/api/blog/unified?category=${category}&status=published&page=${page}&limit=${limit}`),
-      fetch(`${baseUrl}/api/blog/categories/unified?includePostCount=true`),
+      internalFetch(`${baseUrl}/api/blog/unified?category=${category}&status=published&page=${page}&limit=${limit}`),
+      internalFetch(`${baseUrl}/api/blog/categories/unified?includePostCount=true`),
       navbarSSRFunction({
         params: params || {},
         query,

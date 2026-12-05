@@ -140,7 +140,7 @@ const ResetPassword = () => {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form method="post" onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <Label htmlFor="password" className="text-white">
                   New Password

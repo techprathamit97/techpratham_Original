@@ -155,7 +155,7 @@ const Register = () => {
                         <div className='bg-[#EDEBE9] w-full min-h-screen flex flex-col items-center justify-center md:rounded-2xl rounded-none px-8 py-8 overflow-auto'>
                             <div className="w-full flex flex-col row-start-2 items-center justify-center">
 
-                                <form action='/' onSubmit={handleSubmit(onSubmit)} className='flex flex-col items-start lg:w-10/12 w-full h-auto'>
+                                <form method="post" onSubmit={handleSubmit(onSubmit)} className='flex flex-col items-start lg:w-10/12 w-full h-auto'>
 
                                     {error && (
                                         <div className="w-full p-3 mb-4 text-sm text-red-500 bg-red-100 rounded">

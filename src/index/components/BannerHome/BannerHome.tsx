@@ -29,7 +29,7 @@ const BannerHome = () => {
           </Link>
         </div>
         <div className='md:w-1/2 w-full h-auto transition-all rounded border-4 border-red-600 object-cover boxShadow'>
-          <iframe width="100%" height="320" src='https://www.youtube.com/embed/4_qbhsjIB10' title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen className="shadow-lg"></iframe>
+          <iframe width="100%" height="320" src='https://www.youtube.com/embed/4_qbhsjIB10' title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox" allowFullScreen className="shadow-lg"></iframe>
         </div>
       </div>
     </div>
