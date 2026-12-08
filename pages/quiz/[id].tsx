@@ -17,8 +17,8 @@ import {
   ArrowLeft,
   ArrowRight,
   Flag,
-  Home,
-  Eye
+  Eye,
+  Star
 } from 'lucide-react';
 import { 
   Dialog, 
@@ -94,6 +94,38 @@ interface QuizPageProps {
   eligibilityMessage: string | null;
 }
 
+// Simple 1-5 star rating control used in the post-quiz feedback form.
+const StarRating: React.FC<{
+  label: string;
+  value: number;
+  onChange: (v: number) => void;
+}> = ({ label, value, onChange }) => {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <span className="text-sm text-gray-700 text-left flex-1">{label}</span>
+      <div className="flex items-center gap-1">
+        {[1, 2, 3, 4, 5].map((star) => (
+          <button
+            key={star}
+            type="button"
+            onClick={() => onChange(star)}
+            className="p-0.5 focus:outline-none"
+            aria-label={`${label}: ${star} star${star > 1 ? 's' : ''}`}
+          >
+            <Star
+              className={`h-6 w-6 transition-colors ${
+                star <= value
+                  ? 'text-yellow-400 fill-yellow-400'
+                  : 'text-gray-300'
+              }`}
+            />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 const QuizTakingPage: React.FC<QuizPageProps> = ({ navbarData, quiz, canTakeQuiz, eligibilityMessage }) => {
   const router = useRouter();
   const { authenticated, userData } = useContext(UserContext);
@@ -122,6 +154,17 @@ const QuizTakingPage: React.FC<QuizPageProps> = ({ navbarData, quiz, canTakeQuiz
   const [startTime, setStartTime] = useState<Date | null>(null);
   const [attemptId, setAttemptId] = useState<string | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  // Post-quiz feedback states
+  const [feedbackRatings, setFeedbackRatings] = useState({
+    overall: 0,
+    relevance: 0,
+    difficulty: 0,
+    improvement: 0,
+  });
+  const [feedbackSuggestions, setFeedbackSuggestions] = useState('');
+  const [feedbackSubmitting, setFeedbackSubmitting] = useState(false);
+  const [feedbackSent, setFeedbackSent] = useState(false);
 
   // Fullscreen functionality
   const enterFullscreen = () => {
@@ -484,6 +527,65 @@ const QuizTakingPage: React.FC<QuizPageProps> = ({ navbarData, quiz, canTakeQuiz
       toast.error('Failed to submit quiz');
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  // Close the success dialog, exit fullscreen, and go back to the quiz list.
+  const closeSuccessDialog = () => {
+    if (isFullscreen && (document.fullscreenElement ||
+        (document as any).webkitFullscreenElement ||
+        (document as any).msFullscreenElement)) {
+      exitFullscreen();
+    }
+    setTimeout(() => {
+      router.push('/quiz');
+    }, 200);
+  };
+
+  const handleSubmitFeedback = async () => {
+    if (!quiz) return;
+
+    // Feedback is compulsory: all four ratings must be provided.
+    const { overall, relevance, difficulty, improvement } = feedbackRatings;
+    if (!overall || !relevance || !difficulty || !improvement) {
+      toast.error('Please rate all four items before submitting your feedback.');
+      return;
+    }
+
+    setFeedbackSubmitting(true);
+    try {
+      const userEmail = session?.user?.email || userData?.email || '';
+      const userName = userData?.firstName && userData?.lastName
+        ? `${userData.firstName} ${userData.lastName}`
+        : session?.user?.name || userData?.name || 'Unknown User';
+
+      const response = await fetch('/api/quiz/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          quizTitle: quiz.title,
+          quizCategory: quiz.category,
+          attemptId,
+          userName,
+          userEmail,
+          ratings: feedbackRatings,
+          suggestions: feedbackSuggestions,
+        }),
+      });
+
+      if (response.ok) {
+        setFeedbackSent(true);
+        toast.success('Thank you for your feedback!');
+        closeSuccessDialog();
+      } else {
+        const err = await response.json().catch(() => ({}));
+        toast.error(err.error || 'Failed to send feedback. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error submitting feedback:', error);
+      toast.error('Failed to send feedback. Please try again.');
+    } finally {
+      setFeedbackSubmitting(false);
     }
   };
 
@@ -1762,9 +1864,9 @@ const QuizTakingPage: React.FC<QuizPageProps> = ({ navbarData, quiz, canTakeQuiz
         </DialogContent>
       </Dialog>
 
-      {/* Success Dialog */}
+      {/* Success + Feedback Dialog */}
       <Dialog open={showSuccessDialog} onOpenChange={() => {}}>
-        <DialogContent className="bg-white max-w-lg">
+        <DialogContent className="bg-white max-w-lg max-h-[90vh] overflow-y-auto [&>button]:hidden">
           <DialogHeader className="text-center">
             <div className="flex justify-center mb-4">
               <CheckCircle className="h-16 w-16 text-green-500" />
@@ -1772,33 +1874,66 @@ const QuizTakingPage: React.FC<QuizPageProps> = ({ navbarData, quiz, canTakeQuiz
             <DialogTitle className="text-2xl font-bold text-green-700">
               Test Completed Successfully!
             </DialogTitle>
-            <DialogDescription className="text-gray-600 mt-4 text-base leading-relaxed">
-              Congratulations! You have successfully completed the test. 
-              <br /><br />
+            <DialogDescription className="text-gray-600 mt-2 text-base leading-relaxed">
+              Congratulations! You have successfully completed the test.
+              <br />
               <strong>Our TechPratham team will get back to you</strong> with your results and next steps.
-              <br /><br />
-              You will also receive a confirmation email shortly.
             </DialogDescription>
           </DialogHeader>
-          
+
+          {/* Feedback form */}
+          <div className="mt-4 border-t pt-5">
+            <h3 className="text-base font-semibold text-gray-800 mb-1 text-center">
+              Share your feedback
+            </h3>
+            <p className="text-xs text-gray-500 mb-4 text-center">
+              Help us improve this quiz. Your response is sent to the TechPratham team.
+            </p>
+
+            <div className="space-y-4">
+              <StarRating
+                label="Overall quiz rating"
+                value={feedbackRatings.overall}
+                onChange={(v) => setFeedbackRatings((p) => ({ ...p, overall: v }))}
+              />
+              <StarRating
+                label="Question relevance"
+                value={feedbackRatings.relevance}
+                onChange={(v) => setFeedbackRatings((p) => ({ ...p, relevance: v }))}
+              />
+              <StarRating
+                label="Quiz difficulty"
+                value={feedbackRatings.difficulty}
+                onChange={(v) => setFeedbackRatings((p) => ({ ...p, difficulty: v }))}
+              />
+              <StarRating
+                label={`Improvement in ${quiz.title} understanding`}
+                value={feedbackRatings.improvement}
+                onChange={(v) => setFeedbackRatings((p) => ({ ...p, improvement: v }))}
+              />
+
+              <div>
+                <label className="text-sm text-gray-700 block mb-1.5">
+                  Suggestions for improvement
+                </label>
+                <textarea
+                  value={feedbackSuggestions}
+                  onChange={(e) => setFeedbackSuggestions(e.target.value)}
+                  rows={3}
+                  placeholder="Tell us what we can do better..."
+                  className="w-full rounded-lg border-2 border-gray-200 p-3 text-sm focus:border-blue-500 focus:outline-none resize-none"
+                />
+              </div>
+            </div>
+          </div>
+
           <DialogFooter className="flex justify-center mt-6">
-            <Button 
-              onClick={() => {
-                // Exit fullscreen safely if in fullscreen mode
-                if (isFullscreen && (document.fullscreenElement || 
-                    (document as any).webkitFullscreenElement || 
-                    (document as any).msFullscreenElement)) {
-                  exitFullscreen();
-                }
-                // Navigate after a short delay to ensure fullscreen exit completes
-                setTimeout(() => {
-                  router.push('/quiz');
-                }, 200);
-              }}
-              className="w-full max-w-xs bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 flex items-center gap-2"
+            <Button
+              onClick={handleSubmitFeedback}
+              disabled={feedbackSubmitting || feedbackSent}
+              className="w-full max-w-xs bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 flex items-center justify-center gap-2"
             >
-              <Home className="h-4 w-4" />
-              Close
+              {feedbackSubmitting ? 'Sending...' : 'Submit Feedback'}
             </Button>
           </DialogFooter>
         </DialogContent>
