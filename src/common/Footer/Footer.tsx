@@ -120,7 +120,7 @@ const Footer = () => {
                   className="block text-white/70 hover:text-[#E3172C] transition-colors"
                 >
                   LVS Arcade, 71, Hitech, 6th floor, Madhapur Road,
-                  Jubilee Enclave, HITEC City, Hyderabad - 500081
+                  Jubilee Enclave, HITEC City, Hyderabad - 500081.
                 </Link>
               </div>
 
