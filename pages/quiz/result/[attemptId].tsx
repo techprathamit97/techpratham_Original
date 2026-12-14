@@ -204,7 +204,7 @@ const QuizResultPage: React.FC<QuizResultPageProps> = ({ navbarData, result }) =
           
 
             {/* Score Summary */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <Card>
                 <CardContent className="p-6 text-center">
                   <Award className="h-8 w-8 text-blue-500 mx-auto mb-2" />
@@ -244,18 +244,6 @@ const QuizResultPage: React.FC<QuizResultPageProps> = ({ navbarData, result }) =
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardContent className="p-6 text-center">
-                  <Clock className="h-8 w-8 text-purple-500 mx-auto mb-2" />
-                  <div className="text-3xl font-bold text-purple-600">
-                    {formatTime(result.timeSpent)}
-                  </div>
-                  <div className="text-sm text-gray-600">Time Taken</div>
-                  <div className="text-xs text-gray-500 mt-1">
-                    {isMultiStep ? 'Total time' : `out of ${result.quiz.timing} minutes`}
-                  </div>
-                </CardContent>
-              </Card>
             </div>
 
             {/* Module-wise Performance (Multi-step only) */}

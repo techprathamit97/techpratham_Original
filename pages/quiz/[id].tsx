@@ -225,6 +225,16 @@ const QuizTakingPage: React.FC<QuizPageProps> = ({ navbarData, quiz, canTakeQuiz
     }
   }, [quizStarted]);
 
+  // Capture the overall quiz start time ONCE, when the quiz begins.
+  // Must not depend on currentStep, otherwise advancing to the next step
+  // resets startTime and timeSpent only measures the last step.
+  useEffect(() => {
+    if (quiz && quizStarted && !startTime) {
+      setStartTime(new Date());
+    }
+  }, [quiz, quizStarted, startTime]);
+
+  // Reset the countdown timer for the current quiz/step.
   useEffect(() => {
     if (quiz && quizStarted) {
       if (quiz.quizType === 'multi_step' && quiz.steps && quiz.steps.length > 0) {
@@ -235,7 +245,6 @@ const QuizTakingPage: React.FC<QuizPageProps> = ({ navbarData, quiz, canTakeQuiz
         // For single-step, use quiz timing
         setTimeLeft(quiz.timing * 60);
       }
-      setStartTime(new Date());
     }
   }, [quiz, quizStarted, currentStep]);
 

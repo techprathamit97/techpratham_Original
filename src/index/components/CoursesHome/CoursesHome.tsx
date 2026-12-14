@@ -346,11 +346,11 @@ export default function CoursesHome({ initialGroupedCourses = [] }: CoursesHomeP
     return (
       <Link
         href={`/courses/${course.link}`}
-        className="group block min-w-[280px] sm:min-w-0 w-full rounded-xl shadow-lg overflow-hidden border border-gray-200  hover:shadow-xl relative bg-white flex flex-col"
+        className="group min-w-[280px] sm:min-w-0 w-full overflow-hidden border-2 border-[#1B1445] bg-white shadow-[6px_6px_0_0_#1B1445] hover:shadow-[3px_3px_0_0_#1B1445] hover:translate-x-[3px] hover:translate-y-[3px] transition-all relative flex flex-col"
         style={{ minHeight: '360px' }} // Min height keeps cards uniform but lets them grow so content never clips (fixes mobile overflow)
       >
         {/* Fixed aspect ratio image container */}
-        <div className="relative bg-white w-full overflow-hidden" style={{ height: '144px' }}>
+        <div className="relative bg-white w-full overflow-hidden border-b-2 border-[#1B1445]" style={{ height: '160px' }}>
           {course.image && (
             <Image
               src={course.image}
@@ -362,62 +362,47 @@ export default function CoursesHome({ initialGroupedCourses = [] }: CoursesHomeP
               loading="lazy"
             />
           )}
-          <div className="absolute bottom-0 right-0 flex items-center gap-1 bg-white px-1 py-1 rounded-tl-xl z-10">
-            <Image 
-              src="/home/hero/logo/microsoft.svg" 
-              width={40} 
-              height={24} 
-              alt="Microsoft"
-              style={{ width: '40px', height: '24px' }}
-            />
-            <Image 
-              src="/home/hero/logo/ibm.svg" 
-              width={22} 
-              height={24} 
-              alt="IBM"
-              style={{ width: '22px', height: '24px' }}
-            />
-            <Image 
-              src="/home/hero/logo/iso.png" 
-              width={22} 
-              height={24} 
-              alt="ISO"
-              style={{ width: '22px', height: '24px' }}
-            />
-          </div>
         </div>
 
-        <div className="p-4 flex flex-col flex-grow" style={{ minHeight: '216px' }}>
+        <div className="p-4 flex flex-col flex-grow" style={{ minHeight: '200px' }}>
+          {/* Category badge */}
+          {course.category && (
+            <div className="mb-2">
+              <span className="inline-block bg-[#1B1445] text-white text-[11px] font-bold px-2 py-1">
+                {course.category}
+              </span>
+            </div>
+          )}
+
           {/* Fixed height title container */}
-          <div style={{ minHeight: '40px', maxHeight: '60px' }}>
+          <div style={{ minHeight: '44px', maxHeight: '60px' }}>
             <span
-              className="text-sm font-bold text-gray-900 leading-tight group-hover:text-[#C6151D] transition-colors line-clamp-3"
+              className="text-base font-extrabold text-[#1B1445] leading-tight group-hover:text-[#FF2A3B] transition-colors line-clamp-2"
               dangerouslySetInnerHTML={{ __html: course.title }}
             />
           </div>
 
           {/* Short description (2 lines) from DB - fixed height to avoid layout shift */}
           {course.shortDesc && (
-            <div style={{ minHeight: '32px' }} className="mt-1">
+            <div style={{ minHeight: '36px' }} className="mt-2">
               <p
-                className="text-xs text-gray-500 leading-snug line-clamp-2"
+                className="text-xs text-gray-600 leading-snug line-clamp-2"
                 dangerouslySetInnerHTML={{ __html: course.shortDesc }}
               />
             </div>
           )}
 
           {/* Fixed height rating section */}
-          <div className="flex items-center gap-1 text-yellow-400" style={{ height: '24px', marginTop: '8px', marginBottom: '8px' }}>
-            <span className="text-sm">★ ★ ★ ★</span>
-            <span className="text-xs text-blue-700 font-medium">
-              {rating} ({ratingCount})
-            </span>
+          <div className="flex items-center gap-1.5" style={{ height: '20px', marginTop: '10px', marginBottom: '10px' }}>
+            <span className="text-[#FF2A3B] text-sm">★</span>
+            <span className="text-sm font-bold text-[#1B1445]">{rating}</span>
+            <span className="text-xs text-gray-500">· {ratingCount.toLocaleString()} reviews</span>
           </div>
 
           {/* Fixed height button container */}
-          <div className="border-t pt-4 mt-auto" style={{ minHeight: '56px' }}>
-            <div className="w-full py-2 rounded-md text-center text-xs font-semibold bg-[#ff2a3b] text-white">
-              View Program
+          <div className="mt-auto" style={{ minHeight: '48px' }}>
+            <div className="w-full py-2.5 text-center text-sm font-bold bg-[#FF2A3B] text-white border-2 border-[#1B1445] shadow-[3px_3px_0_0_#1B1445] group-hover:shadow-none group-hover:translate-x-[3px] group-hover:translate-y-[3px] transition-all flex items-center justify-center gap-2">
+              View Program <span aria-hidden>→</span>
             </div>
           </div>
         </div>
@@ -426,27 +411,17 @@ export default function CoursesHome({ initialGroupedCourses = [] }: CoursesHomeP
   };
 
   return (
-    <section ref={sectionRef} id="courses" className="w-full  p-2 bg-white py-2">
+    <section ref={sectionRef} id="courses" className="w-full p-2 py-6" style={{ backgroundColor: '#FFFFFF' }}>
       <div className=" p-1">
       <div className="max-w-6xl mx-auto px-4">
         {/* Pre-allocate space for title to prevent shift */}
-               <div className="text-center py-2 ">
-        <h2 className="text-[#ff2a3b] md:text-3xl text-2xl font-bold">
-          Explore Our Learning Programs
+               <div className="text-center py-3">
+        <h2 className="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-2xl md:text-4xl lg:text-5xl font-extrabold text-[#1B1445]">
+          <span>Explore our</span>
+          <span className="bg-[#FF2A3B] text-white px-4 py-1 border-2 border-[#1B1445] shadow-[4px_4px_0_0_#1B1445]">
+            learning programs
+          </span>
         </h2>
-
-        <svg
-          className="mx-auto"
-          width="340"
-          height="6"
-          viewBox="0 0 340 6"
-          preserveAspectRatio="none"
-        >
-          <path
-            d="M0 3 Q170 0 340 3 Q170 6 0 3 Z"
-            fill="#7f1d1d"
-          />
-        </svg>
       </div>
 
         <div className="flex flex-col gap-6">
@@ -462,29 +437,29 @@ export default function CoursesHome({ initialGroupedCourses = [] }: CoursesHomeP
             ) : (
               <>
                 {/* DESKTOP - HORIZONTAL SCROLLABLE PILL BAR WITH ARROWS */}
-                <div className="hidden md:flex relative items-center border border-[#C6151D] rounded-lg px-9 py-2 bg-[#FF2A3B]">
+                <div className="hidden md:flex relative items-center px-9 py-1">
                   {/* Left arrow */}
                   <button
                     type="button"
                     aria-label="Scroll categories left"
                     onClick={() => desktopCatScrollRef.current?.scrollBy({ left: -240, behavior: 'smooth' })}
-                    className="absolute left-1.5 top-1/2 -translate-y-1/2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-[#1B1445] text-white hover:bg-[#15c668] transition"
+                    className="absolute left-0 top-1/2 -translate-y-1/2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#1B1445] text-white border-2 border-[#1B1445] hover:bg-[#FF2A3B] transition"
                   >
                     <ChevronLeftIcon className="w-4 h-4" />
                   </button>
 
                   <div
                     ref={desktopCatScrollRef}
-                    className="flex gap-2 overflow-x-auto no-scrollbar w-full"
+                    className="flex gap-3 overflow-x-auto no-scrollbar w-full py-2 px-1"
                   >
                     {coursesByCategory.map((cat, idx) => (
                       <button
                         key={cat.name}
                         onClick={() => handleCategoryChange(idx)}
-                        className={`whitespace-nowrap px-4 border py-1.5 rounded-md text-sm font-medium transition-all shrink-0
+                        className={`whitespace-nowrap px-4 py-2 border-2 border-[#1B1445] rounded-md text-sm font-bold transition-all shrink-0
                           ${selectedCategoryIdx === idx
-                            ? "bg-[#1B1445] text-[#15c668] border-2 border-[#15c668]"
-                            : "bg-[#1B1445] text-white hover:text-[#FF2A3B]"
+                            ? "bg-[#FF2A3B] text-white shadow-[3px_3px_0_0_#1B1445]"
+                            : "bg-white text-[#1B1445] hover:shadow-[3px_3px_0_0_#1B1445] hover:-translate-y-[1px]"
                           }`}
                       >
                         {cat.name}
@@ -497,7 +472,7 @@ export default function CoursesHome({ initialGroupedCourses = [] }: CoursesHomeP
                     type="button"
                     aria-label="Scroll categories right"
                     onClick={() => desktopCatScrollRef.current?.scrollBy({ left: 240, behavior: 'smooth' })}
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-[#ff2a3b] text-white hover:bg-[#C6151D] transition"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#1B1445] text-white border-2 border-[#1B1445] hover:bg-[#FF2A3B] transition"
                   >
                     <ChevronRightIcon className="w-4 h-4" />
                   </button>
@@ -515,10 +490,10 @@ export default function CoursesHome({ initialGroupedCourses = [] }: CoursesHomeP
                     <div key={cat.name}>
                       <button
                         onClick={() => handleCategoryChange(idx)}
-                        className={`flex items-center justify-between px-5 py-2 rounded-lg w-full border transition-all
+                        className={`flex items-center justify-between px-5 py-2 rounded-md w-full border-2 border-[#1B1445] font-bold transition-all
                           ${selectedCategoryIdx === idx
-                            ? "bg-gradient-to-tl from-[#C6151D] to-[#600A0E] text-white"
-                            : "bg-white text-gray-700 hover:bg-yellow-500"
+                            ? "bg-[#FF2A3B] text-white shadow-[3px_3px_0_0_#1B1445]"
+                            : "bg-white text-[#1B1445]"
                           }`}
                         style={{ minHeight: '40px' }} // Fixed button height
                       >
@@ -548,7 +523,7 @@ export default function CoursesHome({ initialGroupedCourses = [] }: CoursesHomeP
                                     visibleLimit === 4 ? cat.courses.length : 4
                                   )
                                 }
-                                className="text-[#C6151D] text-xs font-bold"
+                                className="text-[#FF2A3B] text-xs font-bold"
                               >
                                 {visibleLimit === 4 ? "Show More" : "Show Less"}
                               </button>
@@ -564,7 +539,7 @@ export default function CoursesHome({ initialGroupedCourses = [] }: CoursesHomeP
                     <div className="flex justify-center mt-4">
                       <button
                         onClick={() => setShowAllCategories(!showAllCategories)}
-                        className="flex items-center gap-2 bg-white border border-[#C6151D] text-[#C6151D] px-4 py-2 rounded-full text-sm font-semibold hover:bg-[#C6151D] hover:text-white transition-colors"
+                        className="flex items-center gap-2 bg-white border-2 border-[#1B1445] text-[#1B1445] px-4 py-2 rounded-md text-sm font-bold shadow-[3px_3px_0_0_#1B1445] hover:bg-[#FF2A3B] hover:text-white transition-colors"
                       >
                         {showAllCategories ? (
                           <>Show Less <ChevronUpIcon className="w-4 h-4" /></>
@@ -623,7 +598,7 @@ export default function CoursesHome({ initialGroupedCourses = [] }: CoursesHomeP
                             : 4
                         )
                       }
-                      className="flex items-center gap-2 bg-white border border-[#C6151D] text-[#C6151D] px-6 rounded-full font-semibold hover:bg-[#C6151D] hover:text-white transition-colors"
+                      className="flex items-center gap-2 bg-white border-2 border-[#1B1445] text-[#1B1445] px-6 py-2.5 rounded-md font-bold shadow-[4px_4px_0_0_#1B1445] hover:bg-[#FF2A3B] hover:text-white hover:shadow-[2px_2px_0_0_#1B1445] hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
                     >
                       {visibleLimit === 4 ? (
                         <>
