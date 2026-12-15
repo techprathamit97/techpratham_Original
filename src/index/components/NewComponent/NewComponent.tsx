@@ -23,6 +23,75 @@ const REVIEW_VIDEOS = [
 // Append a frame fragment so browsers paint the first frame as the poster.
 const posterSrc = (url: string) => `${url}#t=0.1`;
 
+/* ----- Recently placed candidates (data mirrored from AlumniHome) ----- */
+const placedPhoto = (file: string) => `/home/placed/${encodeURIComponent(file)}`;
+
+const PLACED = [
+  { name: 'PRASHANT PATIL', company: 'PWD Maharashtra', file: 'PRASHANT.webp', logo: '/home/client-logo/pwd.webp' },
+  { name: 'Ananya', company: 'Cognizant', file: 'ANANYA= cognizant_11zon.jpg', logo: '/home/client-logo/Cognizent.svg' },
+  { name: 'Abdul', company: 'TCS', file: 'Abdul=  tata consultancy services_11zon.webp', logo: '/home/client-logo/tcs.svg' },
+  { name: 'Anilkumar', company: 'Accenture', file: 'Anilkumar =accenture_11zon.webp', logo: '/home/client-logo/accenture.svg' },
+  { name: 'Ankur', company: 'Ascent HR', file: 'Ankit Kumar = ascent hr_11zon.jpg', logo: '/home/client-logo/AscentHR.svg' },
+  { name: 'Chhavi', company: 'Genpact', file: 'Chhavi Srivastava == genpact_11zon.webp', logo: '/home/client-logo/genpact.svg' },
+  { name: 'G Gowthami', company: 'Zelis', file: 'G Gowthami zelis_11zon.webp', logo: '/home/client-logo/ZELIS.svg' },
+  { name: 'Nandani', company: 'Cognizant', file: 'NANDANI =cognizant_11zon.jpg', logo: '/home/client-logo/Cognizent.svg' },
+  { name: 'Mahaboob', company: 'ONX', file: 'P Mahaboob Basha = onx_11zon.jpg', logo: '/home/client-logo/ONX.svg' },
+  { name: 'Priya', company: 'Bosch', file: 'PRIYA = bosch_11zon.jpg', logo: '/home/client-logo/bosch.png' },
+  { name: 'Priyanka', company: 'Accenture', file: 'PRIYANKA = accenture_11zon.jpg', logo: '/home/client-logo/accenture.svg' },
+  { name: 'Preeti', company: 'WNS', file: 'Preeti Saini = wns_11zon.jpg', logo: '/home/client-logo/WNS.svg' },
+  { name: 'Rachamreddy', company: 'Zelis', file: 'Rachamreddy Hemanth Reddy = zelis_11zon.jpg', logo: '/home/client-logo/ZELIS.svg' },
+  { name: 'Simran', company: 'Deloitte', file: 'SIMRAN = deloitte_11zon.jpg', logo: '/home/client-logo/deloitte.svg' },
+  { name: 'Soraj', company: 'Cognizant', file: 'SORAJ = cognizant_11zon.jpg', logo: '/home/client-logo/Cognizent.svg' },
+  { name: 'Vidhi', company: 'Accenture', file: 'VIDHI =accenture_11zon.jpg', logo: '/home/client-logo/accenture.svg' },
+  { name: 'Vibhati', company: 'Accenture', file: 'Vibhati= accenture_11zon.jpg', logo: '/home/client-logo/accenture.svg' },
+  { name: 'Vijay', company: 'Accenture', file: 'Vijay = accenture_11zon.jpg', logo: '/home/client-logo/accenture.svg' },
+  { name: 'Hamsini', company: 'Cognizant', file: 'hamsini chiruvolu= cognizant_11zon.webp', logo: '/home/client-logo/Cognizent.svg' },
+  { name: 'Swetha', company: 'Deloitte', file: 'swetha T = deloitte_11zon.jpg', logo: '/home/client-logo/deloitte.svg' },
+  { name: 'Ashish', company: 'Techchilla', file: 'ASHISH techchilla_11zon.webp', logo: '/home/client-logo/Techchilla.jpeg' },
+  { name: 'Anand Mirle', company: 'IT Pros', file: 'Anand Mirle it pros_11zon.webp', logo: '/home/client-logo/IT Pros.png' },
+  { name: 'Ashutosh Gupta', company: 'RST Solutions', file: 'Ashutosh Gupta rst soltion_11zon.webp', logo: '/home/client-logo/RST.jpeg' },
+  { name: 'Bhanu', company: 'VIP Point Solutions', file: 'Bhanu= vip point slotion_11zon.jpg', logo: '/home/client-logo/VIP Point Solutions.jpeg' },
+  { name: 'Dasarath Anand', company: 'Jade Global', file: 'Dasarath Anand  jade global_11zon.webp', logo: '/home/client-logo/Jade Global.png' },
+  { name: 'MD Faiz', company: 'Mercer', file: 'MD FAIZ = mercer_11zon.jpg', logo: '/home/client-logo/Mercer.webp' },
+  { name: 'Madhava Reddy', company: 'Nana Solutions', file: 'Madhava Reddy nana soltion_11zon.webp', logo: '/home/client-logo/Nana Solutions.png' },
+  { name: 'Madhusudhan Rao', company: 'Infoyas', file: 'Madhusudhan Rao  = infoyas_11zon.jpg', logo: '/home/client-logo/Infoyas.png' },
+  { name: 'Mahizhan Chandiran', company: 'Workday', file: 'Mahizhan Chandiran= workday_11zon.webp', logo: '/home/client-logo/Workday.jpeg' },
+  { name: 'Natasha', company: '360 Cloud', file: 'NATASHA = 360 cloud_11zon.jpg', logo: '/home/client-logo/360 Cloud.jpeg' },
+  { name: 'Natasha', company: 'PwC', file: 'NATASHA = pwc_11zon.jpg', logo: '/home/client-logo/PwC.png' },
+  { name: 'Nikhil', company: 'Nagarro', file: 'NIKHIL = nagaroo_11zon.jpg', logo: '/home/client-logo/Nagarro.png' },
+  { name: 'Naveen', company: 'Kimberly-Clark', file: 'Naveen = kimberly clerk_11zon.jpg', logo: '/home/client-logo/Kimberly-Clark.jpeg' },
+  { name: 'Suresh', company: 'Hero Honda', file: 'SURESH = honda hero_11zon.jpg', logo: '/home/client-logo/Hero Honda.png' },
+  { name: 'Sai Manohar', company: 'Kforce', file: 'Sai Manohar = kforce_11zon.jpg', logo: '/home/client-logo/Kforce.png' },
+  { name: 'Shivangi Sharma', company: 'Frozen Fox Studio', file: 'Shivangi Sharma= Frozen Fox Studio_11zon.jpg', logo: '/home/client-logo/Frozen Fox Studio.jpeg' },
+  { name: 'Vandhana', company: 'Whitehead', file: 'VANDHANA = white head_11zon.jpg', logo: '/home/client-logo/Whitehead.png' },
+  { name: 'Vikram N', company: 'Reliable Software', file: 'Vikram N =  Reliable Software_11zon.jpg', logo: '/home/client-logo/Reliable Software.jpeg' },
+];
+
+// Scattered background avatars (all placed people). Deterministic positions so
+// the server and client render identically (no hydration mismatch).
+const BG_AVATARS = PLACED.map((p, i) => ({
+  file: p.file,
+  name: p.name,
+  left: 2 + (i * 29) % 94,
+  top: 2 + (i * 47) % 90,
+  size: 34 + (i % 4) * 9,
+  delay: (i % 7) * 0.45,
+  dur: 4 + (i % 5),
+  ring: i % 2 === 0 ? '#FF2A3B' : '#ffffff',
+}));
+
+// Deterministic confetti (no Math.random → no SSR/client hydration mismatch).
+const CONFETTI_COLORS = ['#FF2A3B', '#1A1A52', '#ffffff'];
+const CONFETTI = Array.from({ length: 30 }).map((_, i) => ({
+  left: (i * 37) % 100,
+  top: (i * 53) % 78,
+  size: 5 + (i % 4) * 2,
+  rot: (i * 47) % 360,
+  color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+  delay: (i % 6) * 0.35,
+  dur: 2 + (i % 5) * 0.4,
+}));
+
 
 /* ================= TYPES ================= */
 interface SectionProps {
@@ -127,8 +196,26 @@ export default function PromoSection({ id, initialEvents = [] }: SectionProps) {
     });
   }, []);
 
+  // ----- Rocket "recently placed" auto-launch cycle -----
+  const [placedIndex, setPlacedIndex] = useState(0);
+  const [launching, setLaunching] = useState(false);
+  const placedCurrent = PLACED[placedIndex];
+
+  useEffect(() => {
+    if (PLACED.length <= 1) return;
+    // Rocket sits for 2s, then launches up, then the next candidate flies in.
+    const launchTimer = setTimeout(() => setLaunching(true), 2000);
+    const nextTimer = setTimeout(() => {
+      setLaunching(false);
+      setPlacedIndex((i) => (i + 1) % PLACED.length);
+    }, 2800);
+    return () => {
+      clearTimeout(launchTimer);
+      clearTimeout(nextTimer);
+    };
+  }, [placedIndex]);
+
   /* ================= MEMOIZED VALUES ================= */
-  const hasPlacements = useMemo(() => placements.length > 0, [placements]);
   const hasHirings = useMemo(() => hirings.length > 0, [hirings]);
 
   /* ================= FETCH DATA ================= */
@@ -219,9 +306,25 @@ export default function PromoSection({ id, initialEvents = [] }: SectionProps) {
 
   return (
     <section id={id} className="w-full bg-[#fdfbfb] overflow-hidden">
+      <style>{`
+        @keyframes rpEnter { 0% { transform: translateY(120%); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+        @keyframes rpLaunch { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-170%); opacity: 0; } }
+        @keyframes rpFlame { 0%,100% { transform: translateX(-50%) scaleY(1); opacity: .85; } 50% { transform: translateX(-50%) scaleY(1.45); opacity: 1; } }
+        @keyframes rpGlow { 0%,100% { opacity: .75; transform: translate(-50%,-50%) scale(1); } 50% { opacity: 1; transform: translate(-50%,-50%) scale(1.06); } }
+        @keyframes rpConfetti { 0% { transform: translateY(-8px) rotate(0deg); } 100% { transform: translateY(14px) rotate(360deg); } }
+        .rp-rocket { animation: rpEnter .6s ease-out both; }
+        .rp-rocket.rp-launching { animation: rpLaunch .8s ease-in forwards; }
+        .rp-flame { position: absolute; left: 50%; bottom: 10%; width: 24px; height: 44px; transform: translateX(-50%); border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: radial-gradient(circle at 50% 20%, #ffffff 0%, #FF2A3B 75%); filter: blur(1px); animation: rpFlame .25s infinite; z-index: -1; }
+        .rp-glow { position: absolute; left: 50%; top: 32%; width: 270px; height: 270px; border-radius: 9999px; background: radial-gradient(circle, rgba(255,42,59,.85) 0%, rgba(255,42,59,.35) 45%, rgba(255,42,59,0) 72%); animation: rpGlow 2.2s ease-in-out infinite; }
+        .rp-logo-circle { position: absolute; left: 50%; top: 32%; transform: translate(-50%,-50%); width: 150px; height: 150px; border-radius: 9999px; background: #ffffff; box-shadow: 0 0 0 4px #FF2A3B, 0 12px 45px rgba(0,0,0,.3); overflow: hidden; }
+        @media (min-width: 768px) { .rp-glow { width: 300px; height: 300px; } .rp-logo-circle { width: 175px; height: 175px; } }
+        .rp-confetti { position: absolute; border-radius: 1px; animation-name: rpConfetti; animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-direction: alternate; }
+        @keyframes rpFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .rp-avatar { position: absolute; border-radius: 9999px; overflow: hidden; opacity: .4; box-shadow: 0 6px 18px rgba(0,0,0,.4); animation-name: rpFloat; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+      `}</style>
       <div className="border  py-5 m-2 p-2">
         <div className="max-w-6xl  mx-auto  px-4">
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-6 items-start">
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-6 items-center">
 
             {/* ================= LEFT – VIDEO CONTENT ================= */}
             {/* ================= LEFT – HIRING ================= */}
@@ -238,7 +341,7 @@ export default function PromoSection({ id, initialEvents = [] }: SectionProps) {
                 />
               </h2>
 
-              <div className="h-[460px] md:h-[290px] bg-[#b30000] rounded-xl">
+              <div className="h-[420px] md:h-[260px] bg-[#b30000] rounded-xl">
                 {!loading && hasHirings && (
                   <Swiper
                     autoplay={{ delay: 2500 }}
@@ -301,72 +404,192 @@ export default function PromoSection({ id, initialEvents = [] }: SectionProps) {
               </div>
             </div>
 
-            {/* ================= MIDDLE – PLACEMENTS ================= */}
+            {/* ================= MIDDLE – RECENTLY PLACED (ROCKET) ================= */}
             <div className="md:col-span-3">
-              <div className="flex justify-center mb-4">
-                <h2 className="inline-block text-red-900 bg-white rounded-xl border px-6 py-2 font-semibold">
-                  Recently Placed Candidates
-                </h2>
-              </div>
+              <div
+                className="relative h-[400px] md:h-[440px] rounded-2xl overflow-hidden"
+                style={{
+                  background:
+                    "radial-gradient(circle at 50% 40%, #272769 0%, #1A1A52 55%, #10103a 100%)",
+                }}
+              >
+                {/* Background: all placed people as floating avatars */}
+                <div className="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+                  {BG_AVATARS.map((a, i) => (
+                    <div
+                      key={`bg-avatar-${i}`}
+                      className="rp-avatar"
+                      style={{
+                        left: `${a.left}%`,
+                        top: `${a.top}%`,
+                        width: `${a.size}px`,
+                        height: `${a.size}px`,
+                        border: `2px solid ${a.ring}`,
+                        animationDelay: `${a.delay}s`,
+                        animationDuration: `${a.dur}s`,
+                      }}
+                    >
+                      <Image
+                        src={placedPhoto(a.file)}
+                        alt=""
+                        width={a.size}
+                        height={a.size}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  ))}
+                </div>
 
-              <div className="relative h-[180px] md:h-[300px] bg-red-600 rounded-2xl overflow-hidden">
-                {!loading && hasPlacements && (
-                  <Swiper
-                    direction="vertical"
-                    loop={placements.length > 1}
-                    autoplay={{ delay: 1500 }}
-                    speed={900}
-                    modules={[Autoplay]}
-                    className="h-full"
-                  >
-                    {placements.map((img, index) => (
-                      <SwiperSlide key={`placement-${index}`}>
-                        <Image
-                          src={img}
-                          alt={`Placement ${index + 1}`}
-                          fill
-                          className="object-contain md:object-cover"
-                          sizes="(max-width: 768px) 100vw, 60vw"
-                          priority={index === 0}
+                {/* Title (bottom) */}
+                <div className="absolute bottom-4 left-5 z-30 text-white font-extrabold text-xl md:text-3xl leading-tight drop-shadow-lg">
+                  Recently Placed<br />Candidates
+                </div>
+
+                {/* TechPratham brand (bottom) */}
+                <div className="absolute bottom-5 right-5 z-30 flex items-center">
+                  <Image
+                    src="/navbar/techpratham.png"
+                    alt="TechPratham"
+                    width={160}
+                    height={48}
+                    className="h-8 md:h-10 w-auto object-contain"
+                  />
+                </div>
+
+                {/* Confetti */}
+                <div className="absolute inset-0 z-10 pointer-events-none overflow-hidden" aria-hidden="true">
+                  {CONFETTI.map((c, i) => (
+                    <span
+                      key={`confetti-${i}`}
+                      className="rp-confetti"
+                      style={{
+                        left: `${c.left}%`,
+                        top: `${c.top}%`,
+                        width: `${c.size}px`,
+                        height: `${c.size * 0.5}px`,
+                        background: c.color,
+                        transform: `rotate(${c.rot}deg)`,
+                        animationDelay: `${c.delay}s`,
+                        animationDuration: `${c.dur}s`,
+                      }}
+                    />
+                  ))}
+                </div>
+
+                {/* Glow + rocket stage */}
+                <div className="absolute inset-0 z-20 flex items-start justify-center pt-24 md:pt-28">
+                  <div className="relative w-[240px] h-[280px] md:w-[300px] md:h-[300px]">
+                    {/* Glowing halo */}
+                    <div className="rp-glow" />
+
+                    {/* Person photo inside the big circle */}
+                    <div className="rp-logo-circle">
+                      <Image
+                        key={placedCurrent.file}
+                        src={placedPhoto(placedCurrent.file)}
+                        alt={placedCurrent.name}
+                        width={220}
+                        height={220}
+                        className="w-full h-full object-cover [object-position:center_70%]"
+                      />
+                    </div>
+
+                    {/* Rocket (wrapper centers horizontally; inner element animates) */}
+                    <div className="absolute left-1/2 -translate-x-1/2 top-[108px] md:top-[120px]">
+                    <div
+                      key={placedIndex}
+                      className={`rp-rocket relative ${launching ? "rp-launching" : ""}`}
+                    >
+                      <svg viewBox="0 0 200 320" className="w-[115px] md:w-[140px] h-auto drop-shadow-xl">
+                        <defs>
+                          <clipPath id="rp-window-clip">
+                            <circle cx="100" cy="150" r="40" />
+                          </clipPath>
+                        </defs>
+                        {/* Fins */}
+                        <path d="M62 205 Q30 245 42 288 L66 262 Z" fill="#FF2A3B" />
+                        <path d="M138 205 Q170 245 158 288 L134 262 Z" fill="#FF2A3B" />
+                        {/* Body */}
+                        <path
+                          d="M100 18 C138 58 150 118 150 188 C150 240 130 272 100 282 C70 272 50 240 50 188 C50 118 62 58 100 18 Z"
+                          fill="#ffffff"
                         />
-                      </SwiperSlide>
-                    ))}
-                  </Swiper>
-
-                )}
-
-                {loading && (
-                  <div className="flex items-center justify-center h-full">
-                    <div className="text-white text-sm">Loading placements...</div>
+                        {/* Nose cone */}
+                        <path
+                          d="M100 18 C128 52 142 96 146 140 L54 140 C58 96 72 52 100 18 Z"
+                          fill="#FF2A3B"
+                        />
+                        {/* Window ring */}
+                        <circle cx="100" cy="150" r="45" fill="#FF2A3B" />
+                        <circle cx="100" cy="150" r="40" fill="#ffffff" />
+                        {/* Company logo */}
+                        <image
+                          href={encodeURI(placedCurrent.logo)}
+                          x="64"
+                          y="114"
+                          width="72"
+                          height="72"
+                          clipPath="url(#rp-window-clip)"
+                          preserveAspectRatio="xMidYMid meet"
+                        />
+                        {/* Name on body */}
+                        <text
+                          x="100"
+                          y="242"
+                          textAnchor="middle"
+                          fill="#FF2A3B"
+                          fontWeight="800"
+                          fontSize="22"
+                        >
+                          {placedCurrent.name.split(" ")[0]}
+                        </text>
+                      </svg>
+                      {/* Flame */}
+                      <div className="rp-flame" />
+                    </div>
+                    </div>
                   </div>
-                )}
+                </div>
 
-                {!loading && !hasPlacements && (
-                  <div className="flex items-center justify-center h-full">
-                    <div className="text-white text-sm">No placements available</div>
+                {/* Info card (top, centered) */}
+                <div className="absolute top-3 left-1/2 -translate-x-1/2 z-30">
+                  <div className="bg-white rounded-xl shadow-xl px-4 py-2 flex items-center justify-center gap-2.5">
+                    <div className="w-10 h-10 shrink-0 rounded-full border bg-white shadow-sm flex items-center justify-center overflow-hidden">
+                      {placedCurrent.logo ? (
+                        <Image
+                          src={encodeURI(placedCurrent.logo)}
+                          alt={placedCurrent.company}
+                          width={36}
+                          height={36}
+                          className="object-contain w-7 h-7"
+                        />
+                      ) : (
+                        <span className="text-[8px] font-bold text-center px-1 text-[#1A1A52]">
+                          {placedCurrent.company}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-center">
+                      <p className="text-[#1A1A52] font-extrabold text-sm md:text-base leading-tight">
+                        {placedCurrent.name}
+                      </p>
+                      <p className="text-[#FF2A3B] font-semibold text-xs leading-tight">
+                        Placed at {placedCurrent.company}
+                      </p>
+                    </div>
                   </div>
-                )}
-
-                <div className="absolute top-0 left-0 w-full h-12 bg-gradient-to-b from-[#b30000] to-transparent z-20 pointer-events-none" />
-                <div className="absolute bottom-0 left-0 w-full h-12 bg-gradient-to-t from-[#b30000] to-transparent z-20 pointer-events-none" />
+                </div>
               </div>
             </div>
 
             {/* ================= RIGHT – STUDENT REVIEWS (REEL) ================= */}
             <div className="md:col-span-1">
               <h2 className="text-red-900 bg-white rounded-xl border px-4 py-2 mb-4 font-semibold text-center flex items-center justify-center gap-2">
-                Student Reviews
-                <Image
-                  src="/home/hero/logo/new_red.gif"
-                  alt="NEW"
-                  width={40}
-                  height={20}
-                  className="w-10 h-5 bg-white object-contain"
-                  unoptimized
-                />
+                Learners Reviews
+                
               </h2>
 
-              <div className="h-[460px] md:h-[290px] flex gap-2 justify-center">
+              <div className="h-[420px] md:h-[260px] flex gap-2 justify-center">
                 {/* ---- Phone-framed main video ---- */}
                 <div className="relative h-full aspect-[9/16] rounded-[1.75rem] border-[5px] border-[#1b1b3a] bg-black overflow-hidden shadow-xl">
                   <video
