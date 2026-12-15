@@ -413,8 +413,8 @@ export default function PromoSection({ id, initialEvents = [] }: SectionProps) {
                     "radial-gradient(circle at 50% 40%, #272769 0%, #1A1A52 55%, #10103a 100%)",
                 }}
               >
-                {/* Background: all placed people as floating avatars */}
-                <div className="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+                {/* Background: all placed people as floating avatars — hidden on mobile */}
+                <div className="hidden md:block absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
                   {BG_AVATARS.map((a, i) => (
                     <div
                       key={`bg-avatar-${i}`}
