@@ -398,7 +398,7 @@ export default function PromoSection({ id, initialEvents = [] }: SectionProps) {
 
                 {!loading && !hasHirings && (
                   <div className="flex items-center justify-center h-full">
-                    <div className="text-white text-sm">No hiring posts</div>
+                    <div className="text-white text-sm">No hiring posts.</div>
                   </div>
                 )}
               </div>
