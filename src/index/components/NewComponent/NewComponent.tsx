@@ -3,13 +3,25 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, useMemo, useCallback } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay, Navigation } from "swiper/modules";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Autoplay } from "swiper/modules";
+import { ChevronLeft, ChevronRight, Play, Heart, MessageCircle, Share2, Volume2, VolumeX } from "lucide-react";
 import "swiper/css";
-import "swiper/css/navigation";
 
 /* ================= CONSTANTS ================= */
 
+// Student review videos. The FULL video only downloads when the user presses play.
+// We load `preload="metadata"` + a `#t=0.1` fragment so the first frame shows as the
+// thumbnail (instead of a blank black box) without pulling the whole file.
+// 👉 Edit `person` / `role` / `likes` / `comments` below to match each video.
+const REVIEW_VIDEOS = [
+  { url: "https://content.techpratham.com/videoRevies.mp4", person: "Student Review", role: "TechPratham Learner", likes: "3.2k", comments: "118" },
+  { url: "https://content.techpratham.com/videoRiview.mp4", person: "Pragya Sharma", role: "Workday HCM @ Infosys", likes: "4.9k", comments: "312" },
+  { url: "https://content.techpratham.com/videoRevies1.mp4", person: "Student Review", role: "TechPratham Learner", likes: "2.7k", comments: "96" },
+  { url: "https://content.techpratham.com/videoReview2.mp4", person: "Student Review", role: "TechPratham Learner", likes: "5.1k", comments: "204" },
+];
+
+// Append a frame fragment so browsers paint the first frame as the poster.
+const posterSrc = (url: string) => `${url}#t=0.1`;
 
 
 /* ================= TYPES ================= */
@@ -87,6 +99,33 @@ export default function PromoSection({ id, initialEvents = [] }: SectionProps) {
   const [loading, setLoading] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
+  // ----- Student-review reel player state -----
+  const reviewVideoRef = useRef<HTMLVideoElement>(null);
+  const [activeReview, setActiveReview] = useState(0);
+  const [reviewPlaying, setReviewPlaying] = useState(false);
+  const [reviewMuted, setReviewMuted] = useState(false);
+
+  const activeReviewData = REVIEW_VIDEOS[activeReview];
+
+  const playReview = useCallback(() => {
+    const v = reviewVideoRef.current;
+    if (!v) return;
+    v.muted = reviewMuted;
+    v.play().then(() => setReviewPlaying(true)).catch(() => {});
+  }, [reviewMuted]);
+
+  const selectReview = useCallback((index: number) => {
+    setActiveReview(index);
+    setReviewPlaying(false);
+  }, []);
+
+  const toggleReviewMute = useCallback(() => {
+    setReviewMuted((m) => {
+      const next = !m;
+      if (reviewVideoRef.current) reviewVideoRef.current.muted = next;
+      return next;
+    });
+  }, []);
 
   /* ================= MEMOIZED VALUES ================= */
   const hasPlacements = useMemo(() => placements.length > 0, [placements]);
@@ -313,10 +352,10 @@ export default function PromoSection({ id, initialEvents = [] }: SectionProps) {
               </div>
             </div>
 
-            {/* ================= RIGHT – HIRING ================= */}
+            {/* ================= RIGHT – STUDENT REVIEWS (REEL) ================= */}
             <div className="md:col-span-1">
               <h2 className="text-red-900 bg-white rounded-xl border px-4 py-2 mb-4 font-semibold text-center flex items-center justify-center gap-2">
-                Latest Hiring
+                Student Reviews
                 <Image
                   src="/home/hero/logo/new_red.gif"
                   alt="NEW"
@@ -327,57 +366,91 @@ export default function PromoSection({ id, initialEvents = [] }: SectionProps) {
                 />
               </h2>
 
-              <div className="h-[460px] md:h-[290px] bg-[#b30000] rounded-xl ">
-                {!loading && hasHirings && (
-                  <Swiper autoplay={{ delay: 2500 }} loop={hirings.length > 1} modules={[Autoplay]} className="h-full">
-                    {hirings.map((img, index) => (
-                      <SwiperSlide key={`hiring-${index}`}>
-                        <div
-                          onClick={() => {
-                            setSelectedImage(img);
-                            setSelectedImageIndex(index);
-                          }}
-                          className="cursor-pointer w-full h-full relative"
-                        >
-                          {isNewImage(hiringDates[index]?.createdAt, hiringDates[index]?.updatedAt) && (
-                            <div className="absolute top-1 right-2 z-10">
-                              <Image
-                                src="/home/hero/logo/new_red.gif"
-                                alt="NEW"
-                                width={40}
-                                height={20}
-                                className="w-10 h-5 bg-white object-contain"
-                                unoptimized
-                              />
-                            </div>
-                          )}
-                          <div className="w-full h-full">
-                            <Image
-                              src={img}
-                              alt={`Hiring ${index + 1}`}
-                              width={300}
-                              height={400}
-                              sizes="(max-width: 768px) 50vw, 300px"
-                              className="w-full h-full md:object-fill object-contain"
-                            />
-                          </div>
-                        </div>
-                      </SwiperSlide>
-                    ))}
-                  </Swiper>
-                )}
+              <div className="h-[460px] md:h-[290px] flex gap-2 justify-center">
+                {/* ---- Phone-framed main video ---- */}
+                <div className="relative h-full aspect-[9/16] rounded-[1.75rem] border-[5px] border-[#1b1b3a] bg-black overflow-hidden shadow-xl">
+                  <video
+                    key={activeReviewData.url}
+                    ref={reviewVideoRef}
+                    src={posterSrc(activeReviewData.url)}
+                    playsInline
+                    preload="metadata"
+                    onEnded={() => setReviewPlaying(false)}
+                    onClick={() => (reviewPlaying ? reviewVideoRef.current?.pause() : playReview())}
+                    className="w-full h-full object-cover bg-black"
+                  />
 
-                {loading && (
-                  <div className="flex items-center justify-center h-full">
-                    <div className="text-white text-sm">Loading...</div>
-                  </div>
-                )}
+                  {/* Center play button (shown until the video is playing) */}
+                  {!reviewPlaying && (
+                    <button
+                      type="button"
+                      onClick={playReview}
+                      aria-label="Play student review"
+                      className="absolute inset-0 flex items-center justify-center bg-black/20"
+                    >
+                      <span className="flex items-center justify-center w-14 h-14 rounded-full bg-white/90 shadow-lg">
+                        <Play className="w-6 h-6 text-red-700 ml-0.5" fill="currentColor" />
+                      </span>
+                    </button>
+                  )}
 
-                {!loading && !hasHirings && (
-                  <div className="flex items-center justify-center h-full">
-                    <div className="text-white text-sm">No hiring posts</div>
+                  {/* Right-side action rail */}
+                  <div className="absolute right-1.5 bottom-16 flex flex-col items-center gap-3 text-white pointer-events-none">
+                    <div className="flex flex-col items-center">
+                      <Heart className="w-6 h-6 drop-shadow" fill="#ff3b5c" stroke="#ff3b5c" />
+                      <span className="text-[10px] font-semibold drop-shadow">{activeReviewData.likes}</span>
+                    </div>
+                    <div className="flex flex-col items-center">
+                      <MessageCircle className="w-6 h-6 drop-shadow" />
+                      <span className="text-[10px] font-semibold drop-shadow">{activeReviewData.comments}</span>
+                    </div>
+                    <div className="flex flex-col items-center">
+                      <Share2 className="w-6 h-6 drop-shadow" />
+                      <span className="text-[10px] font-semibold drop-shadow">Share</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={toggleReviewMute}
+                      aria-label={reviewMuted ? "Unmute" : "Mute"}
+                      className="pointer-events-auto"
+                    >
+                      {reviewMuted ? (
+                        <VolumeX className="w-6 h-6 drop-shadow" />
+                      ) : (
+                        <Volume2 className="w-6 h-6 drop-shadow" />
+                      )}
+                    </button>
                   </div>
-                )}
+
+                  {/* Bottom caption */}
+                  
+                </div>
+
+                {/* ---- Avatar thumbnail rail ---- */}
+                <div className="h-full w-14 shrink-0 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden flex flex-col items-center gap-2 py-1">
+                  {REVIEW_VIDEOS.map((video, index) => (
+                    <button
+                      key={`review-thumb-${index}`}
+                      type="button"
+                      onClick={() => selectReview(index)}
+                      aria-label={`Play review by ${video.person}`}
+                      className={`shrink-0 w-11 h-11 rounded-full overflow-hidden transition-all ${
+                        index === activeReview
+                          ? "ring-2 ring-offset-2 ring-offset-[#fdfbfb] ring-fuchsia-500 scale-105"
+                          : "ring-1 ring-gray-300 opacity-80 hover:opacity-100"
+                      }`}
+                    >
+                      <video
+                        src={posterSrc(video.url)}
+                        muted
+                        playsInline
+                        preload="metadata"
+                        tabIndex={-1}
+                        className="w-full h-full object-cover pointer-events-none"
+                      />
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
