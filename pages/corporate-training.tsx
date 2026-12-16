@@ -17,6 +17,7 @@ const TrainingPage: NextPage<TrainingPageProps> = ({ navbarData }) => (
             <Head>
                 <link rel="icon" href="/favicon.ico" type="image/ico" sizes="70x70" />
                 <title>TechPratham Corporate Training | Workday, ServiceNow, SAP & AI</title>
+                <link rel="canonical" href="https://www.techpratham.com/corporate-training" />
                 <meta name="description" content="Explore corporate training in Workday, ServiceNow, SAP and Agentic AI with TechPratham. Discuss practical, role-based learning options for your team." />
                 <meta name="keywords" content="Corporate Training, Workday Training, SAP Training, ServiceNow Training, Agentic AI Training, Employee Upskilling, TechPratham Corporate, Role-based Training, Team Training India" />
                 <meta name="author" content="techpratham" />

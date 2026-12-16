@@ -22,6 +22,7 @@ const faqs: NextPage<FaqsProps> = ({ navbarData }) => {
             <Head>
                 <link rel="icon" href="/favicon.ico" type="image/ico" sizes="70x70" />
                 <title>FAQs | TechPratham - Frequently Asked Questions</title>
+                <link rel="canonical" href="https://www.techpratham.com/faqs" />
                 <meta name="description" content="Find answers to frequently asked questions about TechPratham’s IT training programs, certifications, admissions, courses, fees, and learning process." />
                 <meta name="keywords" content="TechPratham FAQs, IT Training FAQs, TechPratham Help, Course Queries, Admission FAQs, Certification Questions, IT Institute Support" />
                 <meta name="author" content="techpratham" />

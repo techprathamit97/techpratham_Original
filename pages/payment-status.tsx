@@ -140,6 +140,7 @@ const PaymentStatusPage = () => {
     <>
       <Head>
         <title>Payment Status | TechPratham</title>
+        <meta name="robots" content="noindex, follow" />
         <meta name="description" content="Payment status for your TechPratham course" />
       </Head>
 

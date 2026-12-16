@@ -131,6 +131,7 @@ const Register = () => {
             <Head>
                 <link rel="icon" href="/favicon.ico" type="image/ico" sizes="70x70" />
                 <title>Register | TechPratham</title>
+                <meta name="robots" content="noindex, follow" />
                 <meta name="description" content="Create your TechPratham account and get access to powerful tools and resources for learning, innovation, and growth." />
                 <meta name="keywords" content="TechPratham Register, Sign Up TechPratham, Join TechPratham, Tech Learning Platform" />
                 <meta name="author" content="TechPratham Team" />

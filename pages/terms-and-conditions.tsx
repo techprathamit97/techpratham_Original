@@ -1,4 +1,5 @@
 import React from 'react';
+import Head from 'next/head';
 import type { NextPage, GetServerSideProps } from 'next';
 // Old navbar kept as backup, uncomment to roll back:
 // import Navbar from '@/src/common/Navbar/Navbar';
@@ -14,6 +15,11 @@ interface TermsConditionsProps {
 const TermsConditions: NextPage<TermsConditionsProps> = ({ navbarData }) => {
     return (
         <React.Fragment>
+            <Head>
+                <title>Terms and Conditions | TechPratham</title>
+                <meta name="description" content="Read the Terms and Conditions for using TechPratham's training services and website." />
+                <link rel="canonical" href="https://www.techpratham.com/terms-and-conditions" />
+            </Head>
             <Navbar navbarData={navbarData} />
             <div className='w-full h-auto flex flex-col items-center justify-center pt-36 pb-16'>
                 <div className='md:w-10/12 w-11/12 text-black'>

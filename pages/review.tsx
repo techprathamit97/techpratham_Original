@@ -18,6 +18,7 @@ const TrainingPage: NextPage<TrainingPageProps> = ({ navbarData }) => (
             <Head>
                 <link rel="icon" href="/favicon.ico" type="image/ico" sizes="70x70" />
                 <title>TechPratham Reviews | Tech Pratham Feedback</title>
+                <link rel="canonical" href="https://www.techpratham.com/review" />
                 <meta name="description" content="Read TechPratham reviews and Tech Pratham feedback to explore customer experiences, student opinions, and feedback about TechPratham." />
                 <meta name="keywords" content="TechPratham Reviews, Tech Pratham Feedback, TechPratham Customer Reviews, TechPratham Student Reviews, TechPratham Testimonials, TechPratham Experiences, TechPratham Opinions" />
                 <meta name="author" content="techpratham" />

@@ -104,7 +104,7 @@ export default function CategoryPage({
 
         <ToolTip />
         <Head>
-          <title>{currentCategory.name} - Blog | TechPratham</title>
+          <title>{`${currentCategory.name} - Blog | TechPratham`}</title>
           <meta name="description" content={currentCategory.description || `Explore ${currentCategory.name} articles and tutorials on TechPratham blog.`} />
           <meta name="keywords" content={`${currentCategory.name.toLowerCase()}, tech blog, programming tutorials, technology insights`} />
           <link rel="canonical" href={`https://www.techpratham.com/blog/${currentCategory.slug}`} />

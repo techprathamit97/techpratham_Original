@@ -3,6 +3,7 @@ import Footer from '@/src/common/Footer/Footer';
 // import Navbar from '@/src/common/Navbar/Navbar';
 import Navbar from '@/src/common/Navbar/Navbar'; // Navbar2 only on home page
 import React from 'react';
+import Head from 'next/head';
 import type { NextPage, GetServerSideProps } from 'next';
 import { NavbarData } from '@/utils/navbarData';
 import { withNavbarSSR } from '@/utils/withNavbarSSR';
@@ -14,6 +15,11 @@ interface CancellationRefundPolicyProps {
 const CancellationRefundPolicy: NextPage<CancellationRefundPolicyProps> = ({ navbarData }) => {
     return (
         <React.Fragment>
+            <Head>
+                <title>Refund and Cancellation Policy | TechPratham</title>
+                <meta name="description" content="Read TechPratham's Refund and Cancellation Policy for training courses and enrolments." />
+                <link rel="canonical" href="https://www.techpratham.com/refund-cancellation-policy" />
+            </Head>
             <Navbar navbarData={navbarData} />
             <div className='w-full h-auto flex flex-col items-center justify-center pt-36 pb-16'>
                 <div className='md:w-10/12 w-11/12 text-black'>

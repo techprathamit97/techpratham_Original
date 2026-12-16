@@ -106,6 +106,7 @@ const Login = () => {
             <Head>
                 <link rel="icon" href="/favicon.ico" type="image/ico" sizes="70x70" />
                 <title>Login | TechPratham</title>
+                <meta name="robots" content="noindex, follow" />
                 <meta name="description" content="Log in to your TechPratham account or register to join our tech community. Stay updated with the latest news, events, and opportunities." />
                 <meta name="keywords" content="TechPratham Login, TechPratham Register, Tech Community, Login, Register, TechPratham" />
                 <meta name="author" content="TechPratham" />

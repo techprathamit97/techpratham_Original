@@ -57,10 +57,19 @@ const nextConfig = {
         pathname: '/**',
       },
     ],
+    // F17: drop the oversized 2048px/3840px variants; serve modern formats.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+    formats: ['image/avif', 'image/webp'],
   },
 
   async redirects() {
     return [
+      {
+        // F03: the bare /blogs path 404s; the real blog listing lives at /blog.
+        source: '/blogs',
+        destination: '/blog',
+        permanent: true,
+      },
       {
         source: '/courses/sap-online-training-in-hyderabad', // replace with your dead URL path
         destination: '/courses/sap-training-in-hyderabad',        // home page

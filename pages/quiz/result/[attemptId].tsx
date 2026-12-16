@@ -144,7 +144,7 @@ const QuizResultPage: React.FC<QuizResultPageProps> = ({ navbarData, result }) =
   return (
     <>
       <Head>
-        <title>Quiz Result - {result.quiz.title} | TechPratham</title>
+        <title>{`Quiz Result - ${result.quiz.title} | TechPratham`}</title>
         <meta name="description" content={`Quiz result for ${result.quiz.title}`} />
       </Head>
 

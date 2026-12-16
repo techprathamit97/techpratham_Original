@@ -5,7 +5,6 @@ import LmsContent from "@/models/LmsContent";
 
 const siteUrl = "https://www.techpratham.com";
 
-/** 🧩 Helper: Escape XML special characters (&, <, >, ", ') */
 function escapeXml(unsafe: any) {
   if (!unsafe) return "";
   return unsafe
@@ -61,7 +60,6 @@ async function getBlogUrls() {
   }
 }
 
-/** 🟢 2.5. Fetch custom blog URLs from BlogPost model */
 async function getCustomBlogUrls() {
   try {
     await connectMongo();

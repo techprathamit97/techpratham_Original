@@ -17,6 +17,7 @@ const PaymentPage: NextPage<PaymentPageProps> = ({ navbarData }) => (
       <Head>
         <link rel="icon" href="/favicon.ico" type="image/ico" sizes="70x70" />
         <title>Payment | TechPratham - Tech Insights & Career Tips</title>
+        <meta name="robots" content="noindex, follow" />
         <meta name="description" content="Explore insightful payment options and guides at TechPratham." />
         <meta name="keywords" content="TechPratham Payment, IT Career Tips, Software Development Articles, Tech Insights, Programming Guides" />
         <meta name="author" content="techpratham" />

@@ -17,6 +17,7 @@ const JobOpeningsPage: NextPage<JobOpeningsPageProps> = ({ navbarData }) => (
             <Head>
                 <link rel="icon" href="/favicon.ico" type="image/ico" sizes="70x70" />
                 <title>Job Openings | TechPratham - Careers & Opportunities</title>
+                <link rel="canonical" href="https://www.techpratham.com/job-openings" />
                 <meta name="description" content="Explore current job openings at TechPratham. Join our team and advance your career in IT education and training." />
                 <meta name="keywords" content="TechPratham Jobs, IT Careers, Job Openings, TechPratham Careers, IT Training Jobs, Work at TechPratham" />
                 <meta name="author" content="techpratham" />

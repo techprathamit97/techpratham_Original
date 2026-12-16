@@ -1,6 +1,7 @@
 import React from 'react';
+import Head from 'next/head';
 import type { NextPage, GetServerSideProps } from 'next';
-import Navbar from '@/src/common/Navbar/Navbar'; 
+import Navbar from '@/src/common/Navbar/Navbar';
 import Footer from '@/src/common/Footer/Footer';
 import { NavbarData } from '@/utils/navbarData';
 import { withNavbarSSR } from '@/utils/withNavbarSSR';
@@ -12,6 +13,11 @@ interface PrivacyPolicyProps {
 const PrivacyPolicy: NextPage<PrivacyPolicyProps> = ({ navbarData }) => {
     return (
         <React.Fragment>
+            <Head>
+                <title>Privacy Policy | TechPratham</title>
+                <meta name="description" content="Read TechPratham's Privacy Policy to learn how we collect, use and protect your personal information." />
+                <link rel="canonical" href="https://www.techpratham.com/privacy-policy" />
+            </Head>
             <Navbar navbarData={navbarData} />
             <div className='w-full h-auto flex flex-col items-center justify-center pt-36 pb-16'>
                 <div className='md:w-10/12 w-11/12 text-black'>

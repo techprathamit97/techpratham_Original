@@ -17,9 +17,9 @@ const ReviewsHeader = () => {
             <div className="absolute inset-0 bg-black/50"></div>
 
             {/* Heading */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 md:text-6xl text-2xl font-semibold text-white text-center">
+            <h1 className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 md:text-6xl text-2xl font-semibold text-white text-center">
                 Reviews
-            </div>
+            </h1>
         </div>
     );
 };

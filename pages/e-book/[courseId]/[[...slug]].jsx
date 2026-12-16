@@ -459,6 +459,11 @@ export default function CoursePage({ navbarData }) {
 
       {/* ── SCHEMA INJECTION ─────────────────────────────────────────────── */}
       <Head>
+        <title>{`${courseId ? courseId.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "TechPratham"} e-Book | TechPratham`}</title>
+        <link
+          rel="canonical"
+          href={`https://www.techpratham.com/${["e-book", courseId, lessonSlug, sectionSlug, subSectionSlug].filter(Boolean).join("/")}`}
+        />
         {schemas.map((schema, i) => (
           <script
             key={`schema-${i}`}

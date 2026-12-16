@@ -613,7 +613,7 @@ const QuizTakingPage: React.FC<QuizPageProps> = ({ navbarData, quiz, canTakeQuiz
     return (
       <>
         <Head>
-          <title>{quiz.title} - Online Quiz | TechPratham</title>
+          <title>{`${quiz.title} - Online Quiz | TechPratham`}</title>
           <meta name="description" content={quiz.description} />
         </Head>
 
@@ -818,7 +818,7 @@ const QuizTakingPage: React.FC<QuizPageProps> = ({ navbarData, quiz, canTakeQuiz
   return (
     <>
       <Head>
-        <title>{quiz.title} - Question {currentQuestion + 1} | TechPratham</title>
+        <title>{`${quiz.title} - Question ${currentQuestion + 1} | TechPratham`}</title>
       </Head>
 
       {/* Fullscreen Quiz Interface - No Navbar */}

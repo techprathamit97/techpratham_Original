@@ -48,6 +48,7 @@ const ForgotPassword = () => {
     <React.Fragment>
       <Head>
         <title>Forgot Password | TechPratham</title>
+        <meta name="robots" content="noindex, follow" />
       </Head>
 
       <div

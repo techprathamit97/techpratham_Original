@@ -17,6 +17,7 @@ const ContactPage: NextPage<ContactPageProps> = ({ navbarData }) => (
             <Head>
                 <link rel="icon" href="/favicon.ico" type="image/ico" sizes="70x70" />
                 <title>Contact Us | TechPratham - Get in Touch for IT Training Solutions</title>
+                <link rel="canonical" href="https://www.techpratham.com/contact-us" />
                 <meta name="description" content="Contact TechPratham for customized IT training solutions. Reach out to our team for inquiries, support, or partnership opportunities." />
                 <meta name="keywords" content="Contact TechPratham, IT Training Contact, Corporate Training Inquiry, TechPratham Support, Training Solutions, Business IT Contact" />
                 <meta name="author" content="techpratham" />

@@ -165,7 +165,8 @@ const CourseEnrollPage: NextPage<CourseEnrollPageProps> = ({ navbarData }) => {
   return (
     <>
       <Head>
-        <title>Enroll | {course.title}</title>
+        <title>{`Enroll in ${course.title} | TechPratham`}</title>
+        <meta name="robots" content="noindex, follow" />
       </Head>
 
       <Navbar navbarData={navbarData} />

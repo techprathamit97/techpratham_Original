@@ -18,6 +18,7 @@ const AboutPage: NextPage<AboutPageProps> = ({ navbarData }) => (
             <Head>
                 <link rel="icon" href="/favicon.ico" type="image/ico" sizes="70x70" />
                 <title>About Us | TechPratham - India's Leading IT Training Institute</title>
+                <link rel="canonical" href="https://www.techpratham.com/about-us" />
                 <meta name="description" content="Learn more about TechPratham, India's leading IT Training Institute. Discover our mission, vision, team, and commitment to delivering top-notch IT education and corporate learning solutions." />
                 <meta name="keywords" content="About TechPratham, IT Training Institute, Our Team, Our Mission, Corporate Learning, IT Education, Best IT Institute India" />
                 <meta name="author" content="techpratham" />

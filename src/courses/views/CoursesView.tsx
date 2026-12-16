@@ -135,9 +135,9 @@ export default function CoursesHome({ initialGroupedCourses }: CoursesViewProps)
   return (
     <section ref={sectionRef} className="w-full bg-[#f3f9ff] py-10">
       <div className="max-w-6xl mx-auto px-4">
-        <h2 className="text-2xl md:text-3xl font-bold text-gray-800 mb-6 md:mb-10 text-center md:text-left">
+        <h1 className="text-2xl md:text-3xl font-bold text-gray-800 mb-6 md:mb-10 text-center md:text-left">
           Explore Our Learning Programs
-        </h2>
+        </h1>
 
         <div className="flex flex-col md:flex-row gap-8">
           {/* SIDEBAR */}

@@ -79,6 +79,7 @@ const CoursesPage: NextPage<CoursesPageProps> = ({ initialCourses, navbarData, i
         <Head>
           <link rel="icon" href="/favicon.ico" type="image/ico" sizes="70x70" />
           <title>Courses | TechPratham - India's Leading IT Training Institute</title>
+          <link rel="canonical" href="https://www.techpratham.com/courses" />
 
           <meta
             name="description"

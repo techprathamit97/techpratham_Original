@@ -115,6 +115,7 @@ const ResetPassword = () => {
     <React.Fragment>
       <Head>
         <title>Reset Password | TechPratham</title>
+        <meta name="robots" content="noindex, follow" />
       </Head>
 
       <div

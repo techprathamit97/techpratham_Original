@@ -17,6 +17,7 @@ const CertificatePage: NextPage<CertificatePageProps> = ({ navbarData }) => (
             <Head>
                 <link rel="icon" href="/favicon.ico" type="image/ico" sizes="70x70" />
                 <title>Training Certificate | TechPratham - India's Leading IT Training Institute</title>
+                <link rel="canonical" href="https://www.techpratham.com/training-certificate" />
                 <meta name="description" content="Download and verify your TechPratham training certificates. Showcase your achievements and boost your career with recognized credentials." />
                 <meta name="keywords" content="TechPratham Certificate, Training Certificate, IT Certification, Course Completion, TechPratham Credentials" />
                 <meta name="author" content="techpratham" />
