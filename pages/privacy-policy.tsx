@@ -63,7 +63,7 @@ const PrivacyPolicy: NextPage<PrivacyPolicyProps> = ({ navbarData }) => {
                         <p className='text-gray-700 leading-relaxed mb-4'>
                             Cookies allow websites to recognize you as an individual and personalize your browsing experience. 
                             They help customize the website based on your preferences, needs, and dislikes by collecting 
-                            information about your activities.
+                            information about your activities..
                         </p>
                         <p className='text-gray-700 leading-relaxed mb-4'>
                             We use traffic log cookies to understand which pages are being visited, enabling us to analyze 
