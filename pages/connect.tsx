@@ -228,7 +228,7 @@ export default function Connect() {
                   </h2>
                   <p className="text-sm text-gray-600">
                     Your details have been submitted. Our team will reach out to
-                    you shortly.
+                    you shortly
                   </p>
                 </div>
               ) : (
