@@ -370,8 +370,44 @@ const Navbar2: React.FC<NavbarProps> = () => {
               />
             </div>
 
-            <Link href="/about-us" className={navLinkCls('/about-us')}>About Us</Link>
+            {/* E-Books dropdown (desktop) — hover panel listing all e-book groups */}
+            <div className="relative group">
+              <button
+                type="button"
+                className="flex items-center gap-1 whitespace-nowrap text-[16px]  text-black transition-colors hover:text-[#C6151D] group-hover:text-[#C6151D]"
+                aria-haspopup="true"
+                aria-label="E-Books"
+              >
+                <span>E-Books</span>
+                <IoIosArrowDown className="w-3.5 h-3.5 transition-transform group-hover:rotate-180" />
+              </button>
+
+              <div className="invisible absolute left-1/2 top-full z-50 -translate-x-1/2 pt-3 opacity-0 transition-all duration-150 group-hover:visible group-hover:opacity-100">
+                <div className="grid w-[640px] max-w-[92vw] grid-cols-3 gap-x-5 gap-y-4 rounded-xl border border-gray-100 bg-white p-5 shadow-xl">
+                  {EBOOK_GROUPS.map((group) => (
+                    <div key={group.label}>
+                      <p className="mb-1.5 text-[13px] font-bold text-[#C6151D]">{group.label}</p>
+                      <ul className="flex flex-col gap-0.5">
+                        {group.links.map((link) => (
+                          <li key={`${group.label}-${link.href}-${link.label}`}>
+                            <Link
+                              href={link.href}
+                              className="block rounded px-2 py-1 text-[13px] text-gray-600 underline underline-offset-2 transition-colors hover:bg-red-50 hover:text-[#C6151D]"
+                            >
+                              {link.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            
             <Link href="/corporate-training" className={navLinkCls('/corporate-training')}>Corporate Training</Link>
+            <Link href="/about-us" className={navLinkCls('/about-us')}>About Us</Link>
             <Link href="/review" className={navLinkCls('/review')}>Review</Link>
             <Link href="/payment" className={navLinkCls('/payment')}>Payment</Link>
             <Link href="/contact-us" className={navLinkCls('/contact-us')}>Contact Us</Link>
@@ -467,11 +503,7 @@ const Navbar2: React.FC<NavbarProps> = () => {
               <DashboardIcon className="w-4 h-4" /> Courses
             </Button>
           </Link>
-          <Link href="/about-us" onClick={handleNavToggle} className="w-full">
-            <Button variant="outline" className="w-full flex items-center gap-2 hover:bg-red-50 hover:text-red-700 hover:border-red-200">
-              <PersonIcon className="w-4 h-4" /> About Us
-            </Button>
-          </Link>
+         
           <Link href="/training-certificate" onClick={handleNavToggle} className="w-full">
             <Button variant="outline" className="w-full flex items-center gap-2 hover:bg-red-50 hover:text-red-700 hover:border-red-200">
               <IdCardIcon className="w-4 h-4" /> Training Certificate

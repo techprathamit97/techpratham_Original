@@ -301,7 +301,7 @@ const Navbar: React.FC<NavbarProps> = ({ navbarData }) => {
             </Link>
 
             {/* Center inline nav (lg+) */}
-            <nav className='hidden lg:flex flex-1 items-center justify-center gap-6 xl:gap-8'>
+            <nav className='hidden lg:flex flex-1 items-center justify-center gap-4 xl:gap-6'>
               <Link href='/' className={navLinkCls('/')}>Home</Link>
 
               {/* All Courses trigger + dropdown anchored to the button */}
@@ -336,8 +336,42 @@ const Navbar: React.FC<NavbarProps> = ({ navbarData }) => {
                 />
               </div>
 
-              <Link href='/about-us' className={navLinkCls('/about-us')}>About Us</Link>
+              {/* E-Books dropdown (desktop) — hover panel listing all e-book groups */}
+              <div className='relative group'>
+                <button
+                  type='button'
+                  className='flex items-center gap-1 whitespace-nowrap text-[15px] text-black transition-colors hover:text-[#C6151D] group-hover:text-[#C6151D]'
+                  aria-haspopup='true'
+                  aria-label='E-Books'
+                >
+                  <span>E-Books</span>
+                  <IoIosArrowDown className='w-3.5 h-3.5 transition-transform group-hover:rotate-180' />
+                </button>
+
+                <div className='invisible absolute left-1/2 top-full z-50 -translate-x-1/2 pt-3 opacity-0 transition-all duration-150 group-hover:visible group-hover:opacity-100'>
+                  <div className='grid w-[640px] max-w-[92vw] grid-cols-3 gap-x-5 gap-y-4 rounded-xl border border-gray-100 bg-white p-5 shadow-xl'>
+                    {EBOOK_GROUPS.map((group) => (
+                      <div key={group.label}>
+                        <p className='mb-1.5 text-[13px] font-bold text-[#C6151D]'>{group.label}</p>
+                        <ul className='flex flex-col gap-0.5'>
+                          {group.links.map((link) => (
+                            <li key={`${group.label}-${link.href}-${link.label}`}>
+                              <Link
+                                href={link.href}
+                                className='block rounded px-2 py-1 text-[13px] text-gray-600 underline underline-offset-2 transition-colors hover:bg-red-50 hover:text-[#C6151D]'
+                              >
+                                {link.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
               <Link href='/corporate-training' className={navLinkCls('/corporate-training')}>Corporate Training</Link>
+               <Link href='/about-us' className={navLinkCls('/about-us')}>About Us</Link>
               <Link href='/review' className={navLinkCls('/review')}>Reviews</Link>
               <Link href='/payment' className={navLinkCls('/payment')}>Payment</Link>
               <Link href='/contact-us' className={navLinkCls('/contact-us')}>Contact Us</Link>
@@ -347,7 +381,7 @@ const Navbar: React.FC<NavbarProps> = ({ navbarData }) => {
             <div className='flex items-center gap-3 shrink-0'>
               {/* Compact search (lg+) — feature kept */}
               {searchFormsReady && (
-              <form onSubmit={handleSearchSubmit} ref={searchContainerRef} className='hidden lg:flex items-center w-52'>
+              <form onSubmit={handleSearchSubmit} ref={searchContainerRef} className='hidden lg:flex items-center w-40 xl:w-52'>
                 <div className='relative flex w-full items-center rounded-full border border-gray-300 bg-white overflow-hidden focus-within:ring-2 focus-within:ring-red-100 transition'>
                   <input
                     ref={searchInputRef}
@@ -386,14 +420,7 @@ const Navbar: React.FC<NavbarProps> = ({ navbarData }) => {
                   >
                     {userData?.name ? userData.name.charAt(0).toUpperCase() : userData?.email?.charAt(0).toUpperCase() || 'U'}
                   </Link>
-                ) : (
-                  <Link
-                    href='/auth/login'
-                    className='rounded-full bg-[#ff2a3b] text-white text-[12px] font-bold tracking-wider uppercase px-5 py-2 shadow-sm hover:brightness-110 transition'
-                  >
-                    Sign Up
-                  </Link>
-                )}
+                ) : null}
               </div>
 
               {/* Tablet hamburger (md to lg) */}
@@ -491,12 +518,7 @@ const Navbar: React.FC<NavbarProps> = ({ navbarData }) => {
               Courses
             </Button>
           </Link>
-          <Link href='/about-us' onClick={handleNavToggle} className="w-full">
-            <Button variant="outline" className="w-full hover:bg-red-50 hover:text-red-700 hover:border-red-200 transform hover:scale-105 flex items-center gap-2">
-              <PersonIcon className="w-4 h-4" />
-              About Us
-            </Button>
-          </Link>
+         
 
           <Link href='/training-certificate' onClick={handleNavToggle} className="w-full">
             <Button variant="outline" className="w-full hover:bg-red-50 hover:text-red-700 hover:border-red-200 transform hover:scale-105 flex items-center gap-2">
@@ -504,7 +526,12 @@ const Navbar: React.FC<NavbarProps> = ({ navbarData }) => {
               Training Certificate
             </Button>
           </Link>
-
+ <Link href='/about-us' onClick={handleNavToggle} className="w-full">
+            <Button variant="outline" className="w-full hover:bg-red-50 hover:text-red-700 hover:border-red-200 transform hover:scale-105 flex items-center gap-2">
+              <PersonIcon className="w-4 h-4" />
+              About Us
+            </Button>
+          </Link>
           <Link href='/job-openings' onClick={handleNavToggle} className="w-full">
             <Button variant="outline" className="w-full hover:bg-red-50 hover:text-red-700 hover:border-red-200 transform hover:scale-105 flex items-center gap-2">
               <MagnifyingGlassIcon className="w-4 h-4" />

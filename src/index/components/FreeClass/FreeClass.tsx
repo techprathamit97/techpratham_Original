@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Play, ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { Play, ArrowRight, ChevronLeft, ChevronRight, X, Bookmark } from 'lucide-react';
 import { FaYoutube } from 'react-icons/fa';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -21,8 +21,20 @@ interface Category {
   videos: Video[];
 }
 
-// TechPratham YouTube channel (used for the "View full program" link).
-const CHANNEL_URL = 'https://www.youtube.com/@TechPrathamofficials/videos';
+/* Turn a "h:mm:ss" / "mm:ss" duration into a friendly "1h 51m" / "59m" label. */
+function humanizeDuration(d: string): string {
+  const parts = d.split(':').map((n) => parseInt(n, 10));
+  let h = 0;
+  let m = 0;
+  if (parts.length === 3) {
+    h = parts[0];
+    m = parts[1];
+  } else if (parts.length === 2) {
+    m = parts[0];
+  }
+  if (h > 0) return `${h}h ${m}m`;
+  return `${Math.max(m, 1)}m`;
+}
 
 /* ─── Free tutorials, grouped by course (sourced from the real YouTube uploads) ─── */
 const CATEGORIES: Category[] = [
@@ -529,16 +541,32 @@ function VideoLeadModal({ videoTitle, videoUrl, category, onClose }: VideoModalP
 }
 
 /* ─── Single video card ─── */
-function VideoCard({ video, onSelect }: { video: Video; onSelect: (v: Video) => void }) {
+function VideoCard({
+  video,
+  category,
+  onSelect,
+}: {
+  video: Video;
+  category: string;
+  onSelect: (v: Video) => void;
+}) {
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       onClick={() => onSelect(video)}
-      className="group flex h-full w-full flex-col rounded-xl border border-gray-100 bg-white overflow-hidden text-left
-                 transition-all duration-300 hover:shadow-lg hover:border-gray-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DA1E28]/40"
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelect(video);
+        }
+      }}
+      className="group flex h-full w-full cursor-pointer flex-col rounded-xl border border-gray-200 bg-white p-2 text-left
+                 shadow-[6px_6px_0_0_#1a1a52] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[8px_8px_0_0_#1a1a52]
+                 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DA1E28]/40"
     >
       {/* Thumbnail */}
-      <div className="relative aspect-video bg-[#1e293b] overflow-hidden">
+      <div className="relative aspect-video overflow-hidden rounded-xl bg-[#1e293b]">
         <img
           src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
           alt={video.title}
@@ -553,12 +581,14 @@ function VideoCard({ video, onSelect }: { video: Video; onSelect: (v: Video) => 
         {/* Subtle dark overlay for play-button contrast */}
         <div className="absolute inset-0 bg-black/20 transition-colors duration-300 group-hover:bg-black/10" />
 
+      
+
         {/* Center play button */}
         <span
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-12 w-12 items-center justify-center
+          className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center
                      rounded-full bg-[#DA1E28] shadow-lg transition-transform duration-300 group-hover:scale-110"
         >
-          <Play className="h-5 w-5 fill-white text-white ml-0.5" />
+          <Play className="ml-0.5 h-5 w-5 fill-white text-white" />
         </span>
 
         {/* Duration badge */}
@@ -570,16 +600,32 @@ function VideoCard({ video, onSelect }: { video: Video; onSelect: (v: Video) => 
       </div>
 
       {/* Body */}
-      <div className="flex flex-1 flex-col p-4">
-        <h4 className="text-[15px] font-bold leading-snug text-gray-900 line-clamp-2">
+      <div className="flex flex-1 flex-col px-2 pb-2 pt-3">
+        {/* Category tag */}
+        <span className="inline-flex self-start items-center rounded-md bg-[#1a1a52] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
+          Free class · {category}
+        </span>
+
+        <h4 className="mt-2 font-serif text-[16px] font-bold leading-snug text-gray-900 line-clamp-2">
           {video.title}
         </h4>
-        <span className="mt-auto pt-3 inline-flex items-center gap-1 text-sm font-semibold text-[#DA1E28]">
+
+        {/* Duration / source line */}
+        <span className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-medium text-gray-500">
+          <Play className="h-3.5 w-3.5 fill-[#DA1E28] text-[#DA1E28]" />
+          {humanizeDuration(video.duration)} · free on YouTube
+        </span>
+
+        {/* Watch button */}
+        <span
+          className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#DA1E28] px-4 py-2.5
+                     text-sm font-bold text-white shadow-[3px_3px_0_0_#1a1a52] transition-colors duration-200 group-hover:bg-[#b5161f]"
+        >
           Watch free on YouTube
           <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
         </span>
       </div>
-    </button>
+    </div>
   );
 }
 
@@ -597,12 +643,20 @@ export default function FreeClass() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canLeft, setCanLeft] = useState(false);
   const [canRight, setCanRight] = useState(false);
+  const [page, setPage] = useState(1);
+  const [pages, setPages] = useState(1);
 
   const updateArrows = useCallback(() => {
     const el = scrollRef.current;
     if (!el) return;
     setCanLeft(el.scrollLeft > 4);
     setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    // Page indicator: each "page" is roughly one viewport width of cards.
+    const w = el.clientWidth;
+    const total = w > 0 ? Math.max(1, Math.ceil(el.scrollWidth / w)) : 1;
+    const cur = w > 0 ? Math.round(el.scrollLeft / w) + 1 : 1;
+    setPages(total);
+    setPage(Math.min(cur, total));
   }, []);
 
   // Recalculate (and reset scroll) whenever the active category changes.
@@ -634,19 +688,16 @@ export default function FreeClass() {
 
   return (
     <section className="w-full">
-      {/* ── Red banner (heading + tabs) ── */}
-      <div className="relative bg-[#FF2E41] py-2">
-        <div className="max-w-6xl mx-auto px-4">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-2">
-            <h2 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
-              Free Tutorials Across All Courses
-            </h2>
-            
-           
-          </div>
+      <div className="max-w-6xl mx-auto px-4 py-4">
+        <div className="rounded-2xl bg-white shadow-xl border border-gray-100 p-5 md:p-3">
+          {/* ── Centered two-tone header ── */}
+          <h2 className="text-center text-3xl md:text-4xl font-extrabold tracking-tight">
+            <span className="text-[#1a1a52]">Free Tutorials </span>
+            <span className="text-[#DA1E28]">Across All Courses</span>
+          </h2>
 
-          {/* Tabs */}
-          <div className="mt-3 flex flex-wrap gap-2.5">
+          {/* ── Course tabs ── */}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2 md:gap-2.5">
             {CATEGORIES.map((cat, i) => {
               const isActive = i === active;
               return (
@@ -656,10 +707,10 @@ export default function FreeClass() {
                   onClick={() => setActive(i)}
                   aria-pressed={isActive}
                   className={`rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-200 focus:outline-none
-                              focus-visible:ring-2 focus-visible:ring-white/70 ${
+                              focus-visible:ring-2 focus-visible:ring-[#DA1E28]/40 ${
                     isActive
-                      ? 'bg-[#1a1a52] text-white shadow-md ring-2 ring-white/80'
-                      : 'bg-[#1a1a52]/70 text-white border border-white/25 hover:bg-[#1a1a52]'
+                      ? 'bg-[#DA1E28] text-white shadow-md'
+                      : 'bg-white text-[#1a1a52] border border-gray-300 hover:border-[#1a1a52]'
                   }`}
                 >
                   {cat.key}
@@ -667,77 +718,24 @@ export default function FreeClass() {
               );
             })}
           </div>
-        </div>
-      </div>
 
-      {/* ── White content card (overlaps the banner) ── */}
-      <div className="max-w-6xl mx-auto px-4">
-        <div className="-mt-16 rounded-2xl bg-white shadow-xl border border-gray-100 p-5 md:p-7">
-          {/* Card header */}
-          <div className="flex items-center justify-between gap-4 mb-5">
-            <h3 className="text-xl md:text-2xl font-extrabold text-gray-900">
-              {current.key}
-              <span className="ml-2 text-sm font-medium text-gray-400">
-                · {current.videos.length} free videos
-              </span>
-            </h3>
-            <a
-              href={CHANNEL_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group inline-flex items-center gap-1 text-sm md:text-base font-bold text-[#DA1E28] whitespace-nowrap"
-            >
-              View full program
-              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-            </a>
-          </div>
+         
 
-          {/* Video carousel (horizontal scroll with left/right navigation) */}
-          <div className="relative">
-            {/* Left arrow */}
-            <button
-              type="button"
-              onClick={() => scrollByDir(-1)}
-              disabled={!canLeft}
-              aria-label="Scroll left"
-              className={`absolute left-0 top-1/2 z-10 -translate-y-1/2 -translate-x-1/2 hidden md:flex h-10 w-10
-                          items-center justify-center rounded-full bg-[#FF2E41] text-white shadow-lg border border-[#FF2E41]
-                          transition-all duration-200 hover:bg-[#DA1E28] hover:border-[#DA1E28]
-                          ${canLeft ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-
-            {/* Scroll row */}
-            <div
-              ref={scrollRef}
-              onScroll={updateArrows}
-              className="flex gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-2
-                         [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-            >
-              {current.videos.map((v) => (
-                <div
-                  key={v.id}
-                  className="shrink-0 snap-start w-[82%] sm:w-[calc(50%-0.5rem)] lg:w-[calc(25%-0.75rem)]"
-                >
-                  <VideoCard video={v} onSelect={openVideo} />
-                </div>
-              ))}
-            </div>
-
-            {/* Right arrow */}
-            <button
-              type="button"
-              onClick={() => scrollByDir(1)}
-              disabled={!canRight}
-              aria-label="Scroll right"
-              className={`absolute right-0 top-1/2 z-10 -translate-y-1/2 translate-x-1/2 hidden md:flex h-10 w-10
-                          items-center justify-center rounded-full bg-[#FF2E41] text-white shadow-lg border border-[#FF2E41]
-                          transition-all duration-200 hover:bg-[#DA1E28] hover:border-[#DA1E28]
-                          ${canRight ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
+          {/* ── Video carousel (horizontal scroll) ── */}
+          <div
+            ref={scrollRef}
+            onScroll={updateArrows}
+            className="mt-4 flex gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-2
+                       [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {current.videos.map((v) => (
+              <div
+                key={v.id}
+                className="shrink-0 snap-start w-[82%] sm:w-[calc(50%-0.5rem)] lg:w-[calc(25%-0.75rem)]"
+              >
+                <VideoCard video={v} category={current.key} onSelect={openVideo} />
+              </div>
+            ))}
           </div>
         </div>
       </div>

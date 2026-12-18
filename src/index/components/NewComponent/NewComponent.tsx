@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState, useMemo, useCallback } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay } from "swiper/modules";
-import { ChevronLeft, ChevronRight, Play, Heart, MessageCircle, Share2, Volume2, VolumeX } from "lucide-react";
+import { ChevronLeft, ChevronRight, Play, Heart, MessageCircle, Volume2, VolumeX } from "lucide-react";
 import "swiper/css";
 
 /* ================= CONSTANTS ================= */
@@ -67,6 +67,11 @@ const PLACED = [
   { name: 'Vikram N', company: 'Reliable Software', file: 'Vikram N =  Reliable Software_11zon.jpg', logo: '/home/client-logo/Reliable Software.jpeg' },
 ];
 
+// Three back-to-back copies so the story rail can scroll forever and loop
+// seamlessly: the active item stays in the middle copy and re-bases by one whole
+// copy (same people, identical neighbours) when it reaches an edge.
+const PLACED_LOOP = [...PLACED, ...PLACED, ...PLACED];
+
 // Scattered background avatars (all placed people). Deterministic positions so
 // the server and client render identically (no hydration mismatch).
 const BG_AVATARS = PLACED.map((p, i) => ({
@@ -79,19 +84,6 @@ const BG_AVATARS = PLACED.map((p, i) => ({
   dur: 4 + (i % 5),
   ring: i % 2 === 0 ? '#FF2A3B' : '#ffffff',
 }));
-
-// Deterministic confetti (no Math.random → no SSR/client hydration mismatch).
-const CONFETTI_COLORS = ['#FF2A3B', '#1A1A52', '#ffffff'];
-const CONFETTI = Array.from({ length: 30 }).map((_, i) => ({
-  left: (i * 37) % 100,
-  top: (i * 53) % 78,
-  size: 5 + (i % 4) * 2,
-  rot: (i * 47) % 360,
-  color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
-  delay: (i % 6) * 0.35,
-  dur: 2 + (i % 5) * 0.4,
-}));
-
 
 /* ================= TYPES ================= */
 interface SectionProps {
@@ -159,8 +151,6 @@ const isNewImage = (createdAt?: string, updatedAt?: string) => {
 /* ================= COMPONENT ================= */
 
 export default function PromoSection({ id, initialEvents = [] }: SectionProps) {
-  const iframeRefs = useRef<HTMLIFrameElement[]>([]);
-
   const [videos, setVideos] = useState<string[]>([]);
   const [placements, setPlacements] = useState<string[]>([]);
   const [hirings, setHirings] = useState<string[]>([]);
@@ -168,6 +158,8 @@ export default function PromoSection({ id, initialEvents = [] }: SectionProps) {
   const [loading, setLoading] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
+
+
   // ----- Student-review reel player state -----
   const reviewVideoRef = useRef<HTMLVideoElement>(null);
   const [activeReview, setActiveReview] = useState(0);
@@ -196,24 +188,58 @@ export default function PromoSection({ id, initialEvents = [] }: SectionProps) {
     });
   }, []);
 
-  // ----- Rocket "recently placed" auto-launch cycle -----
-  const [placedIndex, setPlacedIndex] = useState(0);
+  // ----- Rocket "recently placed" infinite loop -----
+  // The rail renders PLACED three times; the active index lives in the middle
+  // copy and re-bases by one whole copy at the edges, so it loops forever with
+  // no visible reset.
+  const N = PLACED.length;
+  const placedRailRef = useRef<HTMLDivElement>(null);
+  const centerInstantRef = useRef(true); // first centering + loop re-bases jump without animation
+  const [pos, setPos] = useState(N); // start at the beginning of the middle copy
   const [launching, setLaunching] = useState(false);
-  const placedCurrent = PLACED[placedIndex];
+  const placedCurrent = PLACED[((pos % N) + N) % N];
 
+  // Advance one candidate at a time: fly in, sit, launch up, repeat — forever.
   useEffect(() => {
-    if (PLACED.length <= 1) return;
-    // Rocket sits for 2s, then launches up, then the next candidate flies in.
+    if (N <= 1) return;
     const launchTimer = setTimeout(() => setLaunching(true), 2000);
     const nextTimer = setTimeout(() => {
       setLaunching(false);
-      setPlacedIndex((i) => (i + 1) % PLACED.length);
+      setPos((p) => p + 1);
     }, 2800);
     return () => {
       clearTimeout(launchTimer);
       clearTimeout(nextTimer);
     };
-  }, [placedIndex]);
+  }, [pos, N]);
+
+  // Seamless loop: when the active item leaves the middle copy, jump back by one
+  // whole copy with no animation (same person, identical neighbours → invisible).
+  useEffect(() => {
+    if (N <= 1) return;
+    if (pos >= 2 * N || pos < N) {
+      const t = setTimeout(() => {
+        centerInstantRef.current = true;
+        setPos((p) => (p >= 2 * N ? p - N : p + N));
+      }, 600);
+      return () => clearTimeout(t);
+    }
+  }, [pos, N]);
+
+  // Keep the active candidate exactly centered in the rail (rocket "loads" it).
+  useEffect(() => {
+    const rail = placedRailRef.current;
+    if (!rail) return;
+    const el = rail.children[pos] as HTMLElement | undefined;
+    if (!el) return;
+    const railRect = rail.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    const delta =
+      elRect.left + elRect.width / 2 - (railRect.left + railRect.width / 2);
+    const behavior: ScrollBehavior = centerInstantRef.current ? "auto" : "smooth";
+    centerInstantRef.current = false;
+    rail.scrollTo({ left: rail.scrollLeft + delta, behavior });
+  }, [pos]);
 
   /* ================= MEMOIZED VALUES ================= */
   const hasHirings = useMemo(() => hirings.length > 0, [hirings]);
@@ -308,43 +334,88 @@ export default function PromoSection({ id, initialEvents = [] }: SectionProps) {
     <section id={id} className="w-full bg-[#fdfbfb] overflow-hidden">
       <style>{`
         @keyframes rpEnter { 0% { transform: translateY(120%); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
-        @keyframes rpLaunch { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-170%); opacity: 0; } }
+        @keyframes rpLaunch { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-190%); opacity: 0; } }
         @keyframes rpFlame { 0%,100% { transform: translateX(-50%) scaleY(1); opacity: .85; } 50% { transform: translateX(-50%) scaleY(1.45); opacity: 1; } }
         @keyframes rpGlow { 0%,100% { opacity: .75; transform: translate(-50%,-50%) scale(1); } 50% { opacity: 1; transform: translate(-50%,-50%) scale(1.06); } }
         @keyframes rpConfetti { 0% { transform: translateY(-8px) rotate(0deg); } 100% { transform: translateY(14px) rotate(360deg); } }
+        @keyframes rpFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
         .rp-rocket { animation: rpEnter .6s ease-out both; }
         .rp-rocket.rp-launching { animation: rpLaunch .8s ease-in forwards; }
-        .rp-flame { position: absolute; left: 50%; bottom: 10%; width: 24px; height: 44px; transform: translateX(-50%); border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: radial-gradient(circle at 50% 20%, #ffffff 0%, #FF2A3B 75%); filter: blur(1px); animation: rpFlame .25s infinite; z-index: -1; }
-        .rp-glow { position: absolute; left: 50%; top: 32%; width: 270px; height: 270px; border-radius: 9999px; background: radial-gradient(circle, rgba(255,42,59,.85) 0%, rgba(255,42,59,.35) 45%, rgba(255,42,59,0) 72%); animation: rpGlow 2.2s ease-in-out infinite; }
-        .rp-logo-circle { position: absolute; left: 50%; top: 32%; transform: translate(-50%,-50%); width: 150px; height: 150px; border-radius: 9999px; background: #ffffff; box-shadow: 0 0 0 4px #FF2A3B, 0 12px 45px rgba(0,0,0,.3); overflow: hidden; }
-        @media (min-width: 768px) { .rp-glow { width: 300px; height: 300px; } .rp-logo-circle { width: 175px; height: 175px; } }
-        .rp-confetti { position: absolute; border-radius: 1px; animation-name: rpConfetti; animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-direction: alternate; }
-        @keyframes rpFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-        .rp-avatar { position: absolute; border-radius: 9999px; overflow: hidden; opacity: .4; box-shadow: 0 6px 18px rgba(0,0,0,.4); animation-name: rpFloat; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+        .rp-flame { position: absolute; left: 50%; bottom: 6%; width: 22px; height: 40px; transform: translateX(-50%); border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: radial-gradient(circle at 50% 20%, #ffffff 0%, #FF2A3B 75%); filter: blur(1px); animation: rpFlame .25s infinite; z-index: -1; }
+        .rp-avatar { position: absolute; border-radius: 9999px; overflow: hidden; opacity: .22; box-shadow: 0 6px 18px rgba(0,0,0,.4); animation-name: rpFloat; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+
+        /* ----- Middle card rocket stage ----- */
+        .rp-glow-mid { position: absolute; left: 50%; top: 78px; transform: translate(-50%,-50%); width: 180px; height: 180px; border-radius: 9999px; background: radial-gradient(circle, rgba(255,42,59,.30) 0%, rgba(255,42,59,.12) 45%, rgba(255,42,59,0) 72%); animation: rpGlow 2.2s ease-in-out infinite; }
+        .rp-circle-mid { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); width: 120px; height: 120px; border-radius: 9999px; overflow: hidden; background: #1A1A52; box-shadow: 0 0 0 4px #FF2A3B, 0 12px 32px rgba(0,0,0,.25); }
+
+        /* ----- Horizontal avatar rail scrollbar ----- */
+        .rp-rail::-webkit-scrollbar { display: none; }
+        .rp-rail { scrollbar-width: none; -ms-overflow-style: none; }
+
+        /* ----- Red pill title ----- */
+        .rp-pill { background: #e11d2a; color: #fff; border-radius: 9999px; box-shadow: 0 10px 22px rgba(225,29,42,.35); }
       `}</style>
-      <div className="border  py-5 m-2 p-2">
-        <div className="max-w-6xl  mx-auto  px-4">
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-6 items-center">
 
-            {/* ================= LEFT – VIDEO CONTENT ================= */}
-            {/* ================= LEFT – HIRING ================= */}
-            <div className="md:col-span-1">
-              <h2 className="text-red-900 bg-white rounded-xl border px-4 py-2 mb-4 font-semibold text-center flex items-center justify-center gap-2">
-                Latest Hiring
+      <div className="max-w-6xl mx-auto px-4 py-4">
+        {/* Dark navy panel holding the three cards */}
+        <div
+          className="relative overflow-hidden p-3 md:p-5"
+          style={{
+            background:
+              "radial-gradient(circle at 50% 25%, #28287a 0%, #1a1a56 55%, #121238 100%)",
+          }}
+        >
+          {/* Scattered faded avatars behind the cards */}
+          <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
+            {BG_AVATARS.map((a, i) => (
+              <div
+                key={`bg-avatar-${i}`}
+                className="rp-avatar"
+                style={{
+                  left: `${a.left}%`,
+                  top: `${a.top}%`,
+                  width: `${a.size}px`,
+                  height: `${a.size}px`,
+                  border: `2px solid ${a.ring}`,
+                  animationDelay: `${a.delay}s`,
+                  animationDuration: `${a.dur}s`,
+                }}
+              >
                 <Image
-                  src="/home/hero/logo/new_red.gif"
-                  alt="NEW"
-                  width={40}
-                  height={20}
-                  className="w-10 h-5 bg-white object-contain"
-                  unoptimized
+                  src={placedPhoto(a.file)}
+                  alt=""
+                  width={a.size}
+                  height={a.size}
+                  className="w-full h-full object-cover"
                 />
-              </h2>
+              </div>
+            ))}
+          </div>
 
-              <div className="h-[420px] md:h-[260px] bg-[#b30000] rounded-xl">
+          {/* ================= CARDS ================= */}
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+            {/* ============ LEFT – LATEST HIRING ============ */}
+            <div className=" rounded-3xl shadow-xl p-3 md:p-4 flex flex-col">
+              <div className="flex justify-center mb-3">
+                <span className="rp-pill inline-flex items-center gap-2 font-serif font-bold text-base md:text-lg px-5 py-1.5">
+                  Latest Hiring
+                  <Image
+                    src="/home/hero/logo/new_red.gif"
+                    alt="NEW"
+                    width={40}
+                    height={20}
+                    className="w-9 h-5 bg-white rounded object-contain"
+                    unoptimized
+                  />
+                </span>
+              </div>
+
+              {/* Poster carousel */}
+              <div className="relative h-[300px] rounded-2xl overflow-hidden">
                 {!loading && hasHirings && (
                   <Swiper
-                    autoplay={{ delay: 2500 }}
+                    autoplay={{ delay: 2800, disableOnInteraction: false }}
                     loop={hirings.length > 1}
                     modules={[Autoplay]}
                     className="h-full"
@@ -374,16 +445,14 @@ export default function PromoSection({ id, initialEvents = [] }: SectionProps) {
                               </div>
                             )}
 
-                          <div className="w-full h-full">
-                            <Image
-                              src={img}
-                              alt={`Hiring ${index + 1}`}
-                              width={300}
-                              height={400}
-                              sizes="(max-width: 768px) 50vw, 300px"
-                              className="w-full h-full md:object-fill object-contain"
-                            />
-                          </div>
+                          <Image
+                            src={img}
+                            alt={`Hiring ${index + 1}`}
+                            width={400}
+                            height={520}
+                            sizes="(max-width: 1024px) 90vw, 360px"
+                            className="w-full h-full object-contain"
+                          />
                         </div>
                       </SwiperSlide>
                     ))}
@@ -392,118 +461,80 @@ export default function PromoSection({ id, initialEvents = [] }: SectionProps) {
 
                 {loading && (
                   <div className="flex items-center justify-center h-full">
-                    <div className="text-white text-sm">Loading...</div>
+                    <div className="text-gray-400 text-sm">Loading...</div>
                   </div>
                 )}
 
                 {!loading && !hasHirings && (
                   <div className="flex items-center justify-center h-full">
-                    <div className="text-white text-sm">No hiring posts.</div>
+                    <div className="text-gray-400 text-sm">No hiring posts.</div>
                   </div>
                 )}
               </div>
+
             </div>
 
-            {/* ================= MIDDLE – RECENTLY PLACED (ROCKET) ================= */}
-            <div className="md:col-span-3">
-              <div
-                className="relative h-[400px] md:h-[440px] rounded-2xl overflow-hidden"
-                style={{
-                  background:
-                    "radial-gradient(circle at 50% 40%, #272769 0%, #1A1A52 55%, #10103a 100%)",
-                }}
-              >
-                {/* Background: all placed people as floating avatars — hidden on mobile */}
-                <div className="hidden md:block absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
-                  {BG_AVATARS.map((a, i) => (
-                    <div
-                      key={`bg-avatar-${i}`}
-                      className="rp-avatar"
-                      style={{
-                        left: `${a.left}%`,
-                        top: `${a.top}%`,
-                        width: `${a.size}px`,
-                        height: `${a.size}px`,
-                        border: `2px solid ${a.ring}`,
-                        animationDelay: `${a.delay}s`,
-                        animationDuration: `${a.dur}s`,
-                      }}
-                    >
-                      <Image
-                        src={placedPhoto(a.file)}
-                        alt=""
-                        width={a.size}
-                        height={a.size}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  ))}
-                </div>
+            {/* ============ MIDDLE – RECENTLY PLACED ============ */}
+            <div className="bg-white/20 backdrop-blur-sm border border-white/15 rounded-3xl shadow-xl p-3 md:p-4 flex flex-col">
+              <div className="flex justify-center mb-3">
+                <span className="rp-pill inline-flex items-center font-serif font-bold text-base md:text-lg px-6 py-1.5">
+                  Recently Placed
+                </span>
+              </div>
 
-                {/* Title (bottom) */}
-                <div className="absolute bottom-4 left-5 z-30 text-white font-extrabold text-xl md:text-3xl leading-tight drop-shadow-lg">
-                  Recently Placed<br />Candidates
-                </div>
-
-                {/* TechPratham brand (bottom) */}
-                <div className="absolute bottom-5 right-5 z-30 flex items-center">
-                  <Image
-                    src="/navbar/techpratham.png"
-                    alt="TechPratham"
-                    width={160}
-                    height={48}
-                    className="h-8 md:h-10 w-auto object-contain"
-                  />
-                </div>
-
-                {/* Confetti */}
-                <div className="absolute inset-0 z-10 pointer-events-none overflow-hidden" aria-hidden="true">
-                  {CONFETTI.map((c, i) => (
-                    <span
-                      key={`confetti-${i}`}
-                      className="rp-confetti"
-                      style={{
-                        left: `${c.left}%`,
-                        top: `${c.top}%`,
-                        width: `${c.size}px`,
-                        height: `${c.size * 0.5}px`,
-                        background: c.color,
-                        transform: `rotate(${c.rot}deg)`,
-                        animationDelay: `${c.delay}s`,
-                        animationDuration: `${c.dur}s`,
-                      }}
+              {/* Candidate chip */}
+              <div className="flex  justify-center mb-1">
+                <div className="bg-white rounded-xl shadow-md border border-gray-100 px-3 py-1.5 flex items-center gap-2 max-w-full">
+                  <div className="w-8 h-8 shrink-0 rounded-full border bg-white shadow-sm flex items-center justify-center overflow-hidden">
+                    <Image
+                      src={encodeURI(placedCurrent.logo)}
+                      alt={placedCurrent.company}
+                      width={32}
+                      height={32}
+                      className="object-contain w-6 h-6"
                     />
-                  ))}
+                  </div>
+                  <div className="leading-tight min-w-0">
+                    <p className="text-[#1A1A52] font-extrabold text-sm truncate">
+                      {placedCurrent.name}
+                    </p>
+                    <p className="text-[#FF2A3B] font-semibold text-xs truncate">
+                      Placed at {placedCurrent.company}
+                    </p>
+                  </div>
                 </div>
+              </div>
 
-                {/* Glow + rocket stage */}
-                <div className="absolute inset-0 z-20 flex items-start justify-center pt-24 md:pt-28">
-                  <div className="relative w-[240px] h-[280px] md:w-[300px] md:h-[300px]">
-                    {/* Glowing halo */}
-                    <div className="rp-glow" />
+              {/* Rocket stage */}
+              <div className="relative flex-1 min-h-[210px] flex items-start justify-center pt-2">
+                <div className="relative w-[210px] h-[200px]">
+                  <div className="rp-glow-mid" />
 
-                    {/* Person photo inside the big circle */}
-                    <div className="rp-logo-circle">
-                      <Image
-                        key={placedCurrent.file}
-                        src={placedPhoto(placedCurrent.file)}
-                        alt={placedCurrent.name}
-                        width={220}
-                        height={220}
-                        className="w-full h-full object-cover [object-position:center_70%]"
-                      />
-                    </div>
+                  {/* Candidate photo circle */}
+                  <div className="rp-circle-mid">
+                    <Image
+                      key={placedCurrent.file}
+                      src={placedPhoto(placedCurrent.file)}
+                      alt={placedCurrent.name}
+                      width={160}
+                      height={160}
+                      className="w-full h-full object-cover [object-position:center_70%]"
+                    />
+                  </div>
 
-                    {/* Rocket (wrapper centers horizontally; inner element animates) */}
-                    <div className="absolute left-1/2 -translate-x-1/2 top-[108px] md:top-[120px]">
+                  {/* Rocket */}
+                  <div className="absolute left-1/2 -translate-x-1/2 top-[98px]">
                     <div
-                      key={placedIndex}
+                      key={pos % N}
                       className={`rp-rocket relative ${launching ? "rp-launching" : ""}`}
                     >
-                      <svg viewBox="0 0 200 320" className="w-[115px] md:w-[140px] h-auto drop-shadow-xl">
+                      <svg viewBox="0 0 200 320" className="w-[92px] md:w-[104px] h-auto drop-shadow-xl">
                         <defs>
                           <clipPath id="rp-window-clip">
                             <circle cx="100" cy="150" r="40" />
+                          </clipPath>
+                          <clipPath id="rp-photo-clip">
+                            <circle cx="100" cy="216" r="24" />
                           </clipPath>
                         </defs>
                         {/* Fins */}
@@ -513,6 +544,8 @@ export default function PromoSection({ id, initialEvents = [] }: SectionProps) {
                         <path
                           d="M100 18 C138 58 150 118 150 188 C150 240 130 272 100 282 C70 272 50 240 50 188 C50 118 62 58 100 18 Z"
                           fill="#ffffff"
+                          stroke="#e5e7eb"
+                          strokeWidth="2"
                         />
                         {/* Nose cone */}
                         <path
@@ -532,14 +565,25 @@ export default function PromoSection({ id, initialEvents = [] }: SectionProps) {
                           clipPath="url(#rp-window-clip)"
                           preserveAspectRatio="xMidYMid meet"
                         />
+                        {/* Small candidate photo at the bottom */}
+                        <circle cx="100" cy="216" r="26" fill="#FF2A3B" />
+                        <image
+                          href={placedPhoto(placedCurrent.file)}
+                          x="76"
+                          y="192"
+                          width="48"
+                          height="48"
+                          clipPath="url(#rp-photo-clip)"
+                          preserveAspectRatio="xMidYMin slice"
+                        />
                         {/* Name on body */}
                         <text
                           x="100"
-                          y="242"
+                          y="262"
                           textAnchor="middle"
                           fill="#FF2A3B"
                           fontWeight="800"
-                          fontSize="22"
+                          fontSize="16"
                         >
                           {placedCurrent.name.split(" ")[0]}
                         </text>
@@ -547,110 +591,116 @@ export default function PromoSection({ id, initialEvents = [] }: SectionProps) {
                       {/* Flame */}
                       <div className="rp-flame" />
                     </div>
-                    </div>
                   </div>
                 </div>
+              </div>
 
-                {/* Info card (top, centered) */}
-                <div className="absolute top-3 left-1/2 -translate-x-1/2 z-30">
-                  <div className="bg-white rounded-xl shadow-xl px-4 py-2 flex items-center justify-center gap-2.5">
-                    <div className="w-10 h-10 shrink-0 rounded-full border bg-white shadow-sm flex items-center justify-center overflow-hidden">
-                      {placedCurrent.logo ? (
-                        <Image
-                          src={encodeURI(placedCurrent.logo)}
-                          alt={placedCurrent.company}
-                          width={36}
-                          height={36}
-                          className="object-contain w-7 h-7"
-                        />
-                      ) : (
-                        <span className="text-[8px] font-bold text-center px-1 text-[#1A1A52]">
-                          {placedCurrent.company}
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-center">
-                      <p className="text-[#1A1A52] font-extrabold text-sm md:text-base leading-tight">
-                        {placedCurrent.name}
-                      </p>
-                      <p className="text-[#FF2A3B] font-semibold text-xs leading-tight">
-                        Placed at {placedCurrent.company}
-                      </p>
-                    </div>
-                  </div>
+              {/* Story rail */}
+              <div className="flex items-center mt-2">
+                <div
+                  ref={placedRailRef}
+                  className="rp-rail flex-1 flex items-center gap-2 overflow-x-auto overflow-y-hidden py-1.5"
+                >
+                  {PLACED_LOOP.map((p, index) => (
+                    <button
+                      key={`placed-thumb-${index}`}
+                      type="button"
+                      aria-label={`Show ${p.name}`}
+                      onClick={() => setPos(index)}
+                      className={`shrink-0 w-9 h-9 rounded-full overflow-hidden transition-all ${
+                        index === pos
+                          ? "ring-2 ring-[#FF2A3B] scale-110"
+                          : "ring-1 ring-gray-300 opacity-80 hover:opacity-100"
+                      }`}
+                    >
+                      <Image
+                        src={placedPhoto(p.file)}
+                        alt={p.name}
+                        width={36}
+                        height={36}
+                        className="w-full h-full object-cover [object-position:center_30%]"
+                      />
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
 
-            {/* ================= RIGHT – STUDENT REVIEWS (REEL) ================= */}
-            <div className="md:col-span-1">
-              <h2 className="text-red-900 bg-white rounded-xl border px-4 py-2 mb-4 font-semibold text-center flex items-center justify-center gap-2">
-                Learners Reviews
-                
-              </h2>
+            {/* ============ RIGHT – LEARNERS REVIEWS ============ */}
+            <div className=" rounded-3xl shadow-xl p-3 md:p-4 flex flex-col">
+              <div className="flex justify-center mb-3">
+                <span className="rp-pill inline-flex items-center font-serif font-bold text-base md:text-lg px-6 py-1.5">
+                  Learners Reviews
+                </span>
+              </div>
 
-              <div className="h-[420px] md:h-[260px] flex gap-2 justify-center">
-                {/* ---- Phone-framed main video ---- */}
-                <div className="relative h-full aspect-[9/16] rounded-[1.75rem] border-[5px] border-[#1b1b3a] bg-black overflow-hidden shadow-xl">
-                  <video
-                    key={activeReviewData.url}
-                    ref={reviewVideoRef}
-                    src={posterSrc(activeReviewData.url)}
-                    playsInline
-                    preload="metadata"
-                    onEnded={() => setReviewPlaying(false)}
-                    onClick={() => (reviewPlaying ? reviewVideoRef.current?.pause() : playReview())}
-                    className="w-full h-full object-cover bg-black"
-                  />
+              <div className="flex-1 flex items-center justify-center gap-2 min-h-[280px]">
+                {/* Reel with gradient border */}
+                <div className="relative h-full max-h-[300px] aspect-[9/16] rounded-[1.5rem] p-[3px] bg-gradient-to-b from-fuchsia-400 via-purple-500 to-indigo-500 shadow-xl">
+                  <div className="relative w-full h-full rounded-[1.3rem] overflow-hidden bg-black">
+                    <video
+                      key={activeReviewData.url}
+                      ref={reviewVideoRef}
+                      src={posterSrc(activeReviewData.url)}
+                      playsInline
+                      preload="metadata"
+                      onEnded={() => setReviewPlaying(false)}
+                      onClick={() => (reviewPlaying ? reviewVideoRef.current?.pause() : playReview())}
+                      className="w-full h-full object-cover bg-black"
+                    />
 
-                  {/* Center play button (shown until the video is playing) */}
-                  {!reviewPlaying && (
-                    <button
-                      type="button"
-                      onClick={playReview}
-                      aria-label="Play student review"
-                      className="absolute inset-0 flex items-center justify-center bg-black/20"
-                    >
-                      <span className="flex items-center justify-center w-14 h-14 rounded-full bg-white/90 shadow-lg">
-                        <Play className="w-6 h-6 text-red-700 ml-0.5" fill="currentColor" />
-                      </span>
-                    </button>
-                  )}
+                    {/* Center play button */}
+                    {!reviewPlaying && (
+                      <button
+                        type="button"
+                        onClick={playReview}
+                        aria-label="Play student review"
+                        className="absolute inset-0 flex items-center justify-center bg-black/20"
+                      >
+                        <span className="flex items-center justify-center w-14 h-14 rounded-full bg-white/90 shadow-lg">
+                          <Play className="w-6 h-6 text-red-700 ml-0.5" fill="currentColor" />
+                        </span>
+                      </button>
+                    )}
 
-                  {/* Right-side action rail */}
-                  <div className="absolute right-1.5 bottom-16 flex flex-col items-center gap-3 text-white pointer-events-none">
-                    <div className="flex flex-col items-center">
-                      <Heart className="w-6 h-6 drop-shadow" fill="#ff3b5c" stroke="#ff3b5c" />
-                      <span className="text-[10px] font-semibold drop-shadow">{activeReviewData.likes}</span>
+                    {/* Right action rail */}
+                    <div className="absolute right-1.5 top-4 flex flex-col items-center gap-3 text-white">
+                      <div className="flex flex-col items-center pointer-events-none">
+                        <Heart className="w-6 h-6 drop-shadow" fill="#ff3b5c" stroke="#ff3b5c" />
+                        <span className="text-[10px] font-semibold drop-shadow">{activeReviewData.likes}</span>
+                      </div>
+                      <div className="flex flex-col items-center pointer-events-none">
+                        <MessageCircle className="w-6 h-6 drop-shadow" />
+                        <span className="text-[10px] font-semibold drop-shadow">{activeReviewData.comments}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={toggleReviewMute}
+                        aria-label={reviewMuted ? "Unmute" : "Mute"}
+                        className="mt-1"
+                      >
+                        {reviewMuted ? (
+                          <VolumeX className="w-6 h-6 drop-shadow" />
+                        ) : (
+                          <Volume2 className="w-6 h-6 drop-shadow" />
+                        )}
+                      </button>
                     </div>
-                    <div className="flex flex-col items-center">
-                      <MessageCircle className="w-6 h-6 drop-shadow" />
-                      <span className="text-[10px] font-semibold drop-shadow">{activeReviewData.comments}</span>
+
+                    {/* Bottom caption */}
+                    <div className="absolute bottom-3 left-3 right-3 text-white pointer-events-none">
+                      <p className="font-bold text-sm drop-shadow leading-tight truncate">
+                        {activeReviewData.person}
+                      </p>
+                      <p className="text-xs drop-shadow leading-tight truncate opacity-90">
+                        {activeReviewData.role}
+                      </p>
                     </div>
-                    <div className="flex flex-col items-center">
-                      <Share2 className="w-6 h-6 drop-shadow" />
-                      <span className="text-[10px] font-semibold drop-shadow">Share</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={toggleReviewMute}
-                      aria-label={reviewMuted ? "Unmute" : "Mute"}
-                      className="pointer-events-auto"
-                    >
-                      {reviewMuted ? (
-                        <VolumeX className="w-6 h-6 drop-shadow" />
-                      ) : (
-                        <Volume2 className="w-6 h-6 drop-shadow" />
-                      )}
-                    </button>
                   </div>
-
-                  {/* Bottom caption */}
-                  
                 </div>
 
-                {/* ---- Avatar thumbnail rail ---- */}
-                <div className="h-full w-14 shrink-0 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden flex flex-col items-center gap-2 py-1">
+                {/* Vertical avatar rail */}
+                <div className="flex flex-col items-center gap-3 py-1">
                   {REVIEW_VIDEOS.map((video, index) => (
                     <button
                       key={`review-thumb-${index}`}
@@ -659,7 +709,7 @@ export default function PromoSection({ id, initialEvents = [] }: SectionProps) {
                       aria-label={`Play review by ${video.person}`}
                       className={`shrink-0 w-11 h-11 rounded-full overflow-hidden transition-all ${
                         index === activeReview
-                          ? "ring-2 ring-offset-2 ring-offset-[#fdfbfb] ring-fuchsia-500 scale-105"
+                          ? "ring-2 ring-offset-2 ring-offset-white ring-fuchsia-500 scale-105"
                           : "ring-1 ring-gray-300 opacity-80 hover:opacity-100"
                       }`}
                     >
@@ -688,7 +738,7 @@ export default function PromoSection({ id, initialEvents = [] }: SectionProps) {
           onClick={() => setSelectedImage(null)}
         >
           <div
-            className="relative bg-white rounded-2xl shadow-2xl max-w-[400px] w-full max-h-[90vh]"
+            className="relative  rounded-2xl shadow-2xl max-w-[400px] w-full max-h-[90vh]"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -752,7 +802,7 @@ export default function PromoSection({ id, initialEvents = [] }: SectionProps) {
                     alt="NEW"
                     width={40}
                     height={20}
-                    className="w-10 h-5 bg-white object-contain"
+                    className="w-10 h-5  object-contain"
                     unoptimized
                   />
                 </div>
