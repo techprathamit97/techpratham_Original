@@ -247,6 +247,125 @@ const HeroHome = () => {
         </div>
 
       </div>
+
+      {/* Running Santa — jogs along the exact BOTTOM edge of the hero section,
+          pauses in the middle, then runs off. Pure SVG + CSS (no image asset).
+          It is a decorative overlay: pointer-events-none keeps everything below
+          clickable, and it is hidden for users who prefer reduced motion. */}
+      <div className="tpSanta-track" aria-hidden="true">
+        <div className="tpSanta-run">
+          <div className="tpSanta-bob">
+            <svg viewBox="0 0 50 80" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+              {/* ---- Sack of e-books (behind the body) ---- */}
+              <g>
+                <rect x="12.5" y="30" width="4" height="9" rx="0.6" fill="#3b82f6" transform="rotate(-12 14.5 34)" />
+                <rect x="15.5" y="29" width="4" height="10" rx="0.6" fill="#22c55e" transform="rotate(2 17.5 34)" />
+                <rect x="18.5" y="30.5" width="4" height="9" rx="0.6" fill="#eab308" transform="rotate(14 20.5 35)" />
+                <ellipse cx="13" cy="48" rx="9.5" ry="9" fill="#b9822f" />
+                <path d="M8 40 Q 13 36 19 39" stroke="#8c5e1f" strokeWidth="1.4" strokeLinecap="round" />
+                <ellipse cx="16.5" cy="40" rx="3.2" ry="2" fill="#a5741f" />
+              </g>
+
+              {/* ---- Back leg (animated) ---- */}
+              <g className="tpSanta-leg-back">
+                <rect x="21.5" y="57" width="5" height="14" rx="2.2" fill="#a31d1d" />
+                <rect x="18.5" y="70.5" width="10.5" height="5" rx="2.4" fill="#141414" />
+              </g>
+              {/* ---- Front leg (animated) ---- */}
+              <g className="tpSanta-leg-front">
+                <rect x="27.5" y="57" width="5" height="14" rx="2.2" fill="#c62828" />
+                <rect x="26" y="70.5" width="11" height="5" rx="2.4" fill="#1d1d1d" />
+              </g>
+
+              {/* ---- Coat / body ---- */}
+              <rect x="17" y="38" width="22" height="24" rx="8" fill="#d6232e" />
+              <rect x="16" y="57.5" width="24" height="4.5" rx="2.2" fill="#ffffff" />
+              <rect x="17" y="51" width="22" height="4.2" fill="#242424" />
+              <rect x="25.5" y="49.8" width="6.2" height="6.4" rx="1.2" fill="#f1c40f" />
+              <rect x="27" y="51.3" width="3.2" height="3.4" rx="0.6" fill="#b8860b" />
+
+              {/* ---- Front arm (animated, swings) ---- */}
+              <g className="tpSanta-arm-front">
+                <rect x="31.5" y="41" width="5.5" height="13" rx="2.6" fill="#d6232e" />
+                <rect x="31" y="52" width="6.5" height="3.2" rx="1.2" fill="#ffffff" />
+                <circle cx="34.2" cy="57" r="3.1" fill="#161616" />
+              </g>
+
+              {/* ---- Head ---- */}
+              <path d="M17 24 Q 19 7 42 10 Q 33 16 36 24 Z" fill="#d6232e" />
+              <ellipse cx="26.5" cy="24" rx="10.5" ry="3.3" fill="#ffffff" />
+              <circle cx="42" cy="10" r="3.3" fill="#ffffff" />
+              <circle cx="28" cy="29" r="8.2" fill="#f2c6a0" />
+              <path d="M20 29 Q 21 44 29 46 Q 37 44 37 29 Q 33.5 40 29 41 Q 24.5 40 20 29 Z" fill="#ffffff" />
+              <path d="M23.5 31 Q 29 34.5 34.5 31 Q 29 33.2 23.5 31 Z" fill="#ffffff" />
+              <circle cx="26" cy="27" r="1" fill="#1a1a1a" />
+              <circle cx="31" cy="27" r="1" fill="#1a1a1a" />
+              <circle cx="29" cy="30" r="1.7" fill="#e79b74" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <style>{`
+        .tpSanta-track {
+          position: absolute;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          height: 96px;
+          pointer-events: none;
+          z-index: 20;
+          overflow: hidden;
+        }
+        .tpSanta-run {
+          position: absolute;
+          bottom: 0;
+          width: 58px;
+          height: 92px;
+          margin-left: -29px;
+          will-change: left;
+          animation: tpSantaRun 32s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+        }
+        .tpSanta-bob {
+          width: 100%;
+          height: 100%;
+          transform-origin: 50% 100%;
+          animation: tpSantaBob 0.9s ease-in-out infinite;
+        }
+        .tpSanta-leg-front,
+        .tpSanta-leg-back,
+        .tpSanta-arm-front {
+          transform-box: fill-box;
+        }
+        .tpSanta-leg-front { transform-origin: 50% 0%; animation: tpSantaLegF 0.9s ease-in-out infinite; }
+        .tpSanta-leg-back  { transform-origin: 50% 0%; animation: tpSantaLegB 0.9s ease-in-out infinite; }
+        .tpSanta-arm-front { transform-origin: 50% 8%; animation: tpSantaLegB 0.9s ease-in-out infinite; }
+
+        @keyframes tpSantaRun {
+          0%   { left: -12%; }
+          3%   { left: -12%; }
+          32%  { left: 50%; }   /* reach the middle */
+          46%  { left: 50%; }   /* pause in the middle */
+          74%  { left: 112%; }  /* run off to the right */
+          100% { left: 112%; }  /* wait off-screen, then repeat */
+        }
+        @keyframes tpSantaBob {
+          0%, 100% { transform: translateY(0); }
+          50%      { transform: translateY(-3px); }
+        }
+        @keyframes tpSantaLegF {
+          0%, 100% { transform: rotate(24deg); }
+          50%      { transform: rotate(-24deg); }
+        }
+        @keyframes tpSantaLegB {
+          0%, 100% { transform: rotate(-24deg); }
+          50%      { transform: rotate(24deg); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .tpSanta-track { display: none; }
+        }
+      `}</style>
     </section>
   );
 };
