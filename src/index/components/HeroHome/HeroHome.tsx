@@ -254,6 +254,7 @@ const HeroHome = () => {
           clickable, and it is hidden for users who prefer reduced motion. */}
       <div className="tpSanta-track" aria-hidden="true">
         <div className="tpSanta-run">
+          <div className="tpSanta-face">
           <div className="tpSanta-bob">
             <svg viewBox="0 0 50 80" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
               {/* ---- Sack of e-books (behind the body) ---- */}
@@ -303,6 +304,7 @@ const HeroHome = () => {
               <circle cx="29" cy="30" r="1.7" fill="#e79b74" />
             </svg>
           </div>
+          </div>
         </div>
       </div>
 
@@ -324,7 +326,14 @@ const HeroHome = () => {
           height: 92px;
           margin-left: -29px;
           will-change: left;
-          animation: tpSantaRun 32s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+          animation: tpSantaRun 40s linear infinite;
+        }
+        /* Flips Santa to face the direction he is walking (right on the way
+           out, left on the way back) so he never moonwalks. */
+        .tpSanta-face {
+          width: 100%;
+          height: 100%;
+          animation: tpSantaFace 40s linear infinite;
         }
         .tpSanta-bob {
           width: 100%;
@@ -341,13 +350,32 @@ const HeroHome = () => {
         .tpSanta-leg-back  { transform-origin: 50% 0%; animation: tpSantaLegB 0.9s ease-in-out infinite; }
         .tpSanta-arm-front { transform-origin: 50% 8%; animation: tpSantaLegB 0.9s ease-in-out infinite; }
 
+        /* Santa stays on screen at all times: he walks left → right, pausing
+           on each of the 6 e-book chips, then turns around and walks back,
+           pausing again, then repeats forever. Each chip gets a "move to it"
+           step followed by a "pause on it" step. */
         @keyframes tpSantaRun {
-          0%   { left: -12%; }
-          3%   { left: -12%; }
-          32%  { left: 50%; }   /* reach the middle */
-          46%  { left: 50%; }   /* pause in the middle */
-          74%  { left: 112%; }  /* run off to the right */
-          100% { left: 112%; }  /* wait off-screen, then repeat */
+          /* ----- walk right, stopping on each chip ----- */
+          0%   { left: 8%; }    4%  { left: 8%; }    /* chip 1 */
+          8%   { left: 24%; }   12% { left: 24%; }   /* chip 2 */
+          16%  { left: 40%; }   20% { left: 40%; }   /* chip 3 */
+          24%  { left: 56%; }   28% { left: 56%; }   /* chip 4 */
+          32%  { left: 72%; }   36% { left: 72%; }   /* chip 5 */
+          40%  { left: 88%; }   48% { left: 88%; }   /* chip 6 — turn around */
+          /* ----- walk back left, stopping on each chip ----- */
+          52%  { left: 72%; }   56% { left: 72%; }   /* chip 5 */
+          60%  { left: 56%; }   64% { left: 56%; }   /* chip 4 */
+          68%  { left: 40%; }   72% { left: 40%; }   /* chip 3 */
+          76%  { left: 24%; }   80% { left: 24%; }   /* chip 2 */
+          84%  { left: 8%; }    100% { left: 8%; }   /* chip 1 — turn around */
+        }
+        @keyframes tpSantaFace {
+          /* face right while walking out... */
+          0%, 45%   { transform: scaleX(1); }
+          /* ...flip to face left during the turn at the far right... */
+          48%, 97%  { transform: scaleX(-1); }
+          /* ...flip back to face right for the next lap. */
+          100%      { transform: scaleX(1); }
         }
         @keyframes tpSantaBob {
           0%, 100% { transform: translateY(0); }
