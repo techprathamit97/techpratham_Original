@@ -226,8 +226,17 @@ const CATEGORIES: Category[] = [
   {
     key: 'AI',
     videos: [
-      { id: 'CxlGPXQb1yQ', title: 'Python for Beginners | Strings, Lists, Dictionaries & Indexing Explained', duration: '4:16:59' },
-      { id: 'p2vlT80HwJ4', title: 'Python for Beginners | Variables, Data Types & Strings with Examples', duration: '1:05:13' },
+      { id: '1y3sC81SWK8', title: 'Prompt Engineering Tutorial for Beginners | Generative AI Training', duration: '3:41:45' },
+      { id: '_kP366qIiTg', title: 'Agentic AI Training for Beginners | Python Basics for AI Agents', duration: '2:48:51' },
+      { id: '7upN1gg_p0I', title: 'Website Development Using AI Tutorial for Beginners | Class 1', duration: '1:59:25' },
+      { id: 'PkuRB72TMm8', title: 'Agentic AI Tutorial | Build AI Applications Using Claude, MongoDB & Prompt Engineering', duration: '5:27:09' },
+      { id: 'QK90HvEbNLU', title: 'Power BI Full Course in English | Practical Power BI Training for Beginners', duration: '1:46:53' },
+      { id: '7n6gIf7554c', title: 'Power BI Tutorial for Beginners: Data Import, Dashboard & Power Query Training', duration: '1:55:14' },
+      { id: 'E3tvgMwqmW0', title: 'Advanced Excel Tutorial 2026: XLOOKUP, VLOOKUP, Charts & What-If Analysis', duration: '1:38:03' },
+      { id: 'frYwkhqnmTo', title: 'SQL Tutorial for Beginners | MySQL Installation, SELECT & WHERE Queries', duration: '1:39:07' },
+      { id: 'z5JFjTdMpMg', title: 'Tableau Tutorial: Pie, Donut, Lollipop & Combo Charts | Tableau Training', duration: '1:47:41' },
+      { id: 'CxlGPXQb1yQ', title: 'Introduction to Agentic AI and Generative AI | AI Training for Beginners', duration: '4:17:00' },
+      { id: 'p2vlT80HwJ4', title: 'Python Tutorial for Beginners | Variables, Data Types & Strings with Examples', duration: '1:05:13' },
     ],
   },
   {
