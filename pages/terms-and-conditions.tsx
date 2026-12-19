@@ -92,7 +92,7 @@ const TermsConditions: NextPage<TermsConditionsProps> = ({ navbarData }) => {
                             </li>
                             <li className='leading-relaxed'>
                                 Users are prohibited from creating links to this website from other sites or documents
-                                without prior written consent.
+                                without prior written consent
                             </li>
                             <li className='leading-relaxed'>
                                 Disputes arising from the use of this website will be governed by the laws of India.
