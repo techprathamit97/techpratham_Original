@@ -40,7 +40,7 @@ const TermsConditions: NextPage<TermsConditionsProps> = ({ navbarData }) => {
                             Welcome to our website! By accessing and using this website, you agree to comply with the terms
                             and conditions outlined below, along with our Privacy Policy. The terms "we," "us," or "our" refer
                             to Tech Pratham, whose registered office is located at Noida. The term "you" refers to the user
-                            or visitor of this website.
+                            or visitor of this website..
                         </p>
                     </div>
 
