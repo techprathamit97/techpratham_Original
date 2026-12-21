@@ -84,6 +84,7 @@ const PDF_COURSES = [
   "servicenow-now-assist-training",
   "servicenow-ai-training",
   "sap-ariba-training",
+  "servicenow-devops-training",
   "servicenow-integrated-risk-management-irm-grc-training",
 ];
 
@@ -198,6 +199,8 @@ const PDF_PATHS: Record<string, string> = {
     "/training/SAP_Ariba_Training.pdf",
   "servicenow-integrated-risk-management-irm-grc-training":
     "/training/GRC_IRM.pdf",
+  "servicenow-devops-training":
+    "/training/ServiceNow_DevOps.pdf",
 };
 
 const getPdfUrl = (courselink: string): string => {
