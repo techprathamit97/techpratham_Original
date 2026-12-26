@@ -87,7 +87,7 @@ const TermsConditions: NextPage<TermsConditionsProps> = ({ navbarData }) => {
                             </li>
                             <li className='leading-relaxed'>
                                 This website may include links to third-party websites for additional information. These
-                                links are provided for convenience only, and we do not endorse or assume responsibility
+                                links are provided for convenience only and we do not endorse or assume responsibility
                                 for the content of linked sites.
                             </li>
                             <li className='leading-relaxed'>
