@@ -26,7 +26,6 @@ import { usePathname } from 'next/navigation';
 import { NavbarData, NavbarCategory, NavbarCourse } from '@/utils/navbarData';
 import CoursesDropdown from './CoursesDropdown';
 import { EBOOK_GROUPS } from './ebookLinks';
-import NavGarland from './NavGarland'; // 🎄 seasonal — delete after Christmas
 
 
 interface UserContextType {
@@ -307,7 +306,7 @@ const Navbar2: React.FC<NavbarProps> = () => {
           }`}
         >
           <div
-            className={`relative flex w-full items-center justify-between lg:justify-start gap-3 rounded-full px-3 md:px-10 transition-all duration-200 ${
+            className={`flex w-full items-center justify-between lg:justify-start gap-3 rounded-full px-3 md:px-10 transition-all duration-200 ${
               scrolled
                 ? ' py-1'
                 : ' bg-white shadow-[0_4px_20px_rgba(0,0,0,0.08)] md:py-1'
@@ -475,11 +474,6 @@ const Navbar2: React.FC<NavbarProps> = () => {
           >
             {navOpen ? <Cross2Icon className="w-5 h-5" /> : <HamburgerMenuIcon className="w-5 h-5" />}
           </button>
-
-          {/* 🎄 Seasonal fairy-light garland hanging from the navbar pill —
-              fixed with the nav, always visible on scroll. Delete after
-              Christmas (see NavGarland.tsx). */}
-          <NavGarland />
         </div>
 
         </div>

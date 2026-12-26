@@ -16,11 +16,6 @@ const SplashCursor = dynamic(() => import("@/components/SplashCursor"), {
   ssr: false,
 });
 
-// 🎄 Site-wide seasonal snow — delete after Christmas (see SnowOverlay.tsx).
-const SnowOverlay = dynamic(() => import("@/components/SnowOverlay"), {
-  ssr: false,
-});
-
 
 const maitree = Maitree({
   subsets: ["latin"],
@@ -120,10 +115,6 @@ function MyApp({ Component, pageProps }: AppProps) {
         zIndex={2147483647}
       />
       )}
-
-      {/* 🎄 Site-wide falling snow (fixed overlay, click-through). Hidden on the
-          account/accountant/admin backend pages. Delete after Christmas. */}
-      {!isBackendPage && <SnowOverlay />}
 
       {/* Microsoft Clarity — loaded on first interaction (see loadAnalytics). */}
       {loadAnalytics && (

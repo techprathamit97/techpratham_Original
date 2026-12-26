@@ -23,7 +23,6 @@ import { usePathname } from 'next/navigation';
 import { NavbarData, NavbarCategory, NavbarCourse } from '@/utils/navbarData';
 import CoursesDropdown from './CoursesDropdown';
 import { EBOOK_GROUPS } from './ebookLinks';
-import NavGarland from './NavGarland'; // 🎄 seasonal — delete after Christmas
 
 
 // Type definitions
@@ -282,7 +281,7 @@ const Navbar: React.FC<NavbarProps> = ({ navbarData }) => {
   return (
     <div className={`sticky top-0 left-0 w-full flex flex-col items-center z-50 shadow-md justify-center`}>
 
-      <div className='relative w-full bg-white/95 backdrop-blur-md shadow-[0_2px_10px_rgba(0,0,0,0.06)] z-[50]'>
+      <div className='w-full bg-white/95 backdrop-blur-md shadow-[0_2px_10px_rgba(0,0,0,0.06)] z-[50]'>
         <div className='mx-auto w-full max-w-[1250px] px-3 md:px-10 py-2'>
 
           {/* ===== Desktop / tablet top bar (md+) ===== */}
@@ -487,11 +486,6 @@ const Navbar: React.FC<NavbarProps> = ({ navbarData }) => {
           </div>
 
         </div>
-
-        {/* 🎄 Seasonal fairy-light garland hanging from the navbar — sticks with
-            the nav and stays visible on scroll. Delete after Christmas
-            (see NavGarland.tsx). */}
-        <NavGarland />
       </div>
 
       {/*
