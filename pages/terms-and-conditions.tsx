@@ -34,7 +34,7 @@ const TermsConditions: NextPage<TermsConditionsProps> = ({ navbarData }) => {
                         <p className='text-gray-700 leading-relaxed text-lg mb-4'>
                             We are delighted to announce our robust placement assistance program that includes 100% guidance
                             on building impressive resumes, applying for jobs, and receiving expert interview tips from
-                            professionals working in top-tier companies.
+                            professionals working in top-tier companies-
                         </p>
                         <p className='text-gray-700 leading-relaxed'>
                             Welcome to our website! By accessing and using this website, you agree to comply with the terms
