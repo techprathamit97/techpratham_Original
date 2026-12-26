@@ -1,9 +1,7 @@
 import React from 'react';
 import Head from 'next/head';
 import type { NextPage, GetServerSideProps } from 'next';
-// Old navbar kept as backup, uncomment to roll back:
-// import Navbar from '@/src/common/Navbar/Navbar';
-import Navbar from '@/src/common/Navbar/Navbar'; // Navbar2 only on home page
+import Navbar from '@/src/common/Navbar/Navbar';
 import Footer from '@/src/common/Footer/Footer';
 import { NavbarData } from '@/utils/navbarData';
 import { withNavbarSSR } from '@/utils/withNavbarSSR';
