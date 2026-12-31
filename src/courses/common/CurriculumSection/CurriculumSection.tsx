@@ -86,6 +86,7 @@ const PDF_COURSES = [
   "sap-ariba-training",
   "servicenow-devops-training",
   "servicenow-integrated-risk-management-irm-grc-training",
+  "servicenow-hrsd-training",
 ];
 
 // PDF paths for courses - stored in /training folder
@@ -201,6 +202,9 @@ const PDF_PATHS: Record<string, string> = {
     "/training/GRC_IRM.pdf",
   "servicenow-devops-training":
     "/training/ServiceNow_DevOps.pdf",
+  
+  "servicenow-hrsd-training":
+    "/training/ServiceNow_HRSD.pdf",
 };
 
 const getPdfUrl = (courselink: string): string => {
